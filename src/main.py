@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from src.rss_collector import collect_all, load_sources, write_jsonl
+from src.storage import DEFAULT_DB_PATH, record_pipeline_run, save_documents
 
 CONFIG_PATH = Path("config/sources.json")
 RAW_OUTPUT_DIR = Path("data/raw")
@@ -28,6 +29,7 @@ def configure_logging() -> None:
 def run_pipeline(
     config_path: Path = CONFIG_PATH,
     output_dir: Path = RAW_OUTPUT_DIR,
+    db_path: Path = DEFAULT_DB_PATH,
 ) -> int:
     """Run one RSS collection pass.
 
@@ -57,15 +59,33 @@ def run_pipeline(
     succeeded = sum(1 for r in results if r.ok)
     failed = len(results) - succeeded
 
+    inserted_new, already_seen = save_documents(documents, db_path=db_path)
+    run_id = record_pipeline_run(
+        started_at=run_time,
+        sources_ok=succeeded,
+        sources_failed=failed,
+        fetched_valid=len(documents),
+        inserted_new=inserted_new,
+        already_seen=already_seen,
+        skipped_invalid=total_invalid,
+        skipped_duplicates=total_duplicates,
+        raw_output_path=output_path,
+        db_path=db_path,
+    )
+
     logger.info(
-        "event=run_complete sources_ok=%d sources_failed=%d valid=%d "
-        "invalid=%d duplicates=%d output=%s",
+        "event=run_complete run_id=%d sources_ok=%d sources_failed=%d valid=%d "
+        "inserted_new=%d already_seen=%d invalid=%d duplicates=%d output=%s db=%s",
+        run_id,
         succeeded,
         failed,
         len(documents),
+        inserted_new,
+        already_seen,
         total_invalid,
         total_duplicates,
         output_path.as_posix(),
+        db_path.as_posix(),
     )
 
     return 0 if succeeded > 0 else 1

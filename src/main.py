@@ -1,0 +1,76 @@
+"""Phase 1 entrypoint: collect RSS feeds and write normalized JSONL."""
+
+from __future__ import annotations
+
+import logging
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+from src.rss_collector import collect_all, load_sources, write_jsonl
+
+CONFIG_PATH = Path("config/sources.json")
+RAW_OUTPUT_DIR = Path("data/raw")
+
+
+def configure_logging() -> None:
+    """Configure readable UTC key=value logs to stdout."""
+    logging.Formatter.converter = time.gmtime
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)sZ level=%(levelname)s logger=%(name)s %(message)s",
+        datefmt="%Y-%m-%dT%H:%M:%S",
+        stream=sys.stdout,
+    )
+
+
+def run_pipeline(
+    config_path: Path = CONFIG_PATH,
+    output_dir: Path = RAW_OUTPUT_DIR,
+) -> int:
+    """Run one RSS collection pass.
+
+    Returns 0 if at least one source succeeded (even with 0 items),
+    or 1 if config loading failed or all sources failed.
+    """
+    logger = logging.getLogger("src.main")
+    run_time = datetime.now(timezone.utc)
+
+    try:
+        sources = load_sources(config_path)
+    except Exception as exc:
+        logger.error("event=config_load_failed path=%s error=%r", config_path, str(exc))
+        return 1
+
+    if not sources:
+        logger.warning("event=no_sources_configured path=%s", config_path)
+        return 0
+
+    documents, results = collect_all(sources=sources, fetched_at=run_time)
+
+    filename = f"rss_run_{run_time.strftime('%Y%m%dT%H%M%SZ')}.jsonl"
+    output_path = write_jsonl(documents, output_dir / filename)
+
+    total_invalid = sum(r.skipped_invalid for r in results)
+    total_duplicates = sum(r.skipped_duplicates for r in results)
+    succeeded = sum(1 for r in results if r.ok)
+    failed = len(results) - succeeded
+
+    logger.info(
+        "event=run_complete sources_ok=%d sources_failed=%d valid=%d "
+        "invalid=%d duplicates=%d output=%s",
+        succeeded,
+        failed,
+        len(documents),
+        total_invalid,
+        total_duplicates,
+        output_path.as_posix(),
+    )
+
+    return 0 if succeeded > 0 else 1
+
+
+if __name__ == "__main__":
+    configure_logging()
+    raise SystemExit(run_pipeline())

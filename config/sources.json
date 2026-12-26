@@ -1,0 +1,12 @@
+[
+  {
+    "source_name": "OpenAI",
+    "source_type": "rss",
+    "url": "https://openai.com/news/rss.xml"
+  },
+  {
+    "source_name": "arXiv",
+    "source_type": "rss",
+    "url": "https://rss.arxiv.org/rss/cs.AI"
+  }
+]

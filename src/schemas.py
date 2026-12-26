@@ -13,6 +13,7 @@ class SourceConfig(BaseModel):
     source_name: str
     source_type: Literal["rss"]
     url: HttpUrl
+    enabled: bool = True
 
     @field_validator("source_name")
     @classmethod

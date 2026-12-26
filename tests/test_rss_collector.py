@@ -230,10 +230,41 @@ def test_collect_all_isolates_source_failures_and_deduplicates_across_sources() 
     assert len(docs) == 1
 
 
+def test_collect_all_skips_disabled_sources() -> None:
+    good_xml = b"""<?xml version="1.0" encoding="UTF-8"?>
+    <rss version="2.0">
+      <channel>
+        <title>Good</title>
+        <item>
+          <title>Enabled Story</title>
+          <link>https://example.com/enabled</link>
+        </item>
+      </channel>
+    </rss>"""
+
+    disabled = SourceConfig(
+        source_name="Paused",
+        source_type="rss",
+        url="https://paused.example.com/rss.xml",
+        enabled=False,
+    )
+    active = _sample_source("Active", "https://active.example.com/rss.xml")
+
+    with patch("src.rss_collector.fetch_feed_bytes", return_value=good_xml) as mock_fetch:
+        docs, results = collect_all([disabled, active], fetched_at=FIXED_NOW)
+
+    mock_fetch.assert_called_once_with("https://active.example.com/rss.xml", timeout=15)
+    assert len(results) == 1
+    assert results[0].source_name == "Active"
+    assert len(docs) == 1
+
+
 def test_load_sources_validates_repo_config() -> None:
     sources = load_sources(Path("config/sources.json"))
-    assert len(sources) == 2
-    assert {s.source_name for s in sources} == {"OpenAI", "arXiv"}
+    assert len(sources) == 11
+    names = {s.source_name for s in sources}
+    assert {"OpenAI", "Google DeepMind", "Hugging Face Blog", "arXiv cs.AI", "The Verge AI"}.issubset(names)
+    assert all(s.enabled for s in sources)
 
 
 def test_write_jsonl_round_trips_through_pydantic(tmp_path: Path) -> None:

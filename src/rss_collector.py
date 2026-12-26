@@ -366,6 +366,13 @@ def collect_all(
     results: list[SourceCollectionResult] = []
 
     for source in sources:
+        if not source.enabled:
+            logger.info(
+                "event=source_skipped source=%s reason=disabled",
+                source.source_name,
+            )
+            continue
+
         result = collect_source(
             source=source,
             seen_ids=seen_ids,

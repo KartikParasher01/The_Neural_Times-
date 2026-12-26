@@ -2,11 +2,67 @@
   {
     "source_name": "OpenAI",
     "source_type": "rss",
-    "url": "https://openai.com/news/rss.xml"
+    "url": "https://openai.com/news/rss.xml",
+    "enabled": true
   },
   {
-    "source_name": "arXiv",
+    "source_name": "Google DeepMind",
     "source_type": "rss",
-    "url": "https://rss.arxiv.org/rss/cs.AI"
+    "url": "https://deepmind.google/blog/rss.xml",
+    "enabled": true
+  },
+  {
+    "source_name": "Google AI Blog",
+    "source_type": "rss",
+    "url": "https://blog.google/technology/ai/rss/",
+    "enabled": true
+  },
+  {
+    "source_name": "Hugging Face Blog",
+    "source_type": "rss",
+    "url": "https://huggingface.co/blog/feed.xml",
+    "enabled": true
+  },
+  {
+    "source_name": "NVIDIA Blog",
+    "source_type": "rss",
+    "url": "https://blogs.nvidia.com/feed/",
+    "enabled": true
+  },
+  {
+    "source_name": "arXiv cs.AI",
+    "source_type": "rss",
+    "url": "https://rss.arxiv.org/rss/cs.AI",
+    "enabled": true
+  },
+  {
+    "source_name": "arXiv cs.LG",
+    "source_type": "rss",
+    "url": "https://rss.arxiv.org/rss/cs.LG",
+    "enabled": true
+  },
+  {
+    "source_name": "arXiv cs.CL",
+    "source_type": "rss",
+    "url": "https://rss.arxiv.org/rss/cs.CL",
+    "enabled": true
+  },
+  {
+    "source_name": "MIT Tech Review AI",
+    "source_type": "rss",
+    "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed/",
+    "enabled": true
+  },
+  {
+    "source_name": "TechCrunch AI",
+    "source_type": "rss",
+    "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
+    "enabled": true
+  },
+  {
+    "source_name": "The Verge AI",
+    "source_type": "rss",
+    "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+    "enabled": true
   }
 ]

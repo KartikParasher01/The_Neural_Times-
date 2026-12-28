@@ -22,7 +22,7 @@ from typing import Any
 import requests
 from pydantic import ValidationError
 
-from src.rss_collector import clean_html_text, make_article_id, normalize_url
+from src.news.rss_collector import clean_html_text, make_article_id, normalize_url
 from src.schemas import SourceDocument
 from src.storage import DEFAULT_DB_PATH, record_usage_event, save_documents, total_credits_used
 

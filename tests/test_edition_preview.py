@@ -5,14 +5,14 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from pathlib import Path
 
-from src.edition_preview import (
+from src.news.edition_preview import (
     build_edition_preview,
     format_ist,
     render_edition_markdown,
     select_preview_stories,
     trim_excerpt,
 )
-from src.rss_collector import make_article_id
+from src.news.rss_collector import make_article_id
 from src.schemas import SourceDocument
 from src.storage import save_documents
 

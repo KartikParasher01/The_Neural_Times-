@@ -9,7 +9,7 @@ from unittest.mock import patch
 import requests
 
 from src.storage import count_documents, total_credits_used
-from src.tavily_client import (
+from src.news.tavily_client import (
     load_env_value,
     normalize_tavily_results,
     parse_tavily_date,
@@ -77,7 +77,7 @@ def test_run_tavily_discovery_disables_cleanly_without_api_key(
     db_path = tmp_path / "test.db"
     env_file = tmp_path / ".env"  # does not exist
 
-    with patch("src.tavily_client.search_tavily") as mock_search:
+    with patch("src.news.tavily_client.search_tavily") as mock_search:
         exit_code = run_tavily_discovery(
             ["AI model releases"],
             db_path=db_path,
@@ -105,7 +105,7 @@ def test_run_tavily_discovery_enforces_query_cap_and_logs_credits(
     ]
 
     with patch(
-        "src.tavily_client.search_tavily",
+        "src.news.tavily_client.search_tavily",
         return_value=(fake_results, 1),
     ) as mock_search:
         exit_code = run_tavily_discovery(
@@ -128,7 +128,7 @@ def test_run_tavily_discovery_handles_http_error_gracefully(
     db_path = tmp_path / "test.db"
 
     with patch(
-        "src.tavily_client.search_tavily",
+        "src.news.tavily_client.search_tavily",
         side_effect=requests.HTTPError("429 Too Many Requests"),
     ):
         exit_code = run_tavily_discovery(["q1"], db_path=db_path)

@@ -8,7 +8,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from src.rss_collector import collect_all, load_sources, write_jsonl
+from src.news.rss_collector import collect_all, load_sources, write_jsonl
 from src.storage import DEFAULT_DB_PATH, record_pipeline_run, save_documents
 
 CONFIG_PATH = Path("config/sources.json")

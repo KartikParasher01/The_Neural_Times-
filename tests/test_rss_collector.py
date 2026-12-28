@@ -10,7 +10,7 @@ import pytest
 import requests
 from pydantic import ValidationError
 
-from src.rss_collector import (
+from src.news.rss_collector import (
     clean_html_text,
     collect_all,
     load_sources,
@@ -219,7 +219,7 @@ def test_collect_all_isolates_source_failures_and_deduplicates_across_sources() 
             raise requests.HTTPError("503 Server Error")
         return good_xml
 
-    with patch("src.rss_collector.fetch_feed_bytes", side_effect=fake_fetch):
+    with patch("src.news.rss_collector.fetch_feed_bytes", side_effect=fake_fetch):
         docs, results = collect_all(sources, fetched_at=FIXED_NOW)
 
     assert len(results) == 3
@@ -250,7 +250,7 @@ def test_collect_all_skips_disabled_sources() -> None:
     )
     active = _sample_source("Active", "https://active.example.com/rss.xml")
 
-    with patch("src.rss_collector.fetch_feed_bytes", return_value=good_xml) as mock_fetch:
+    with patch("src.news.rss_collector.fetch_feed_bytes", return_value=good_xml) as mock_fetch:
         docs, results = collect_all([disabled, active], fetched_at=FIXED_NOW)
 
     mock_fetch.assert_called_once_with("https://active.example.com/rss.xml", timeout=15)

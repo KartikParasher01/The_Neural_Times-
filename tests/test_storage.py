@@ -7,7 +7,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-from src.rss_collector import make_article_id
+from src.news.rss_collector import make_article_id
 from src.schemas import SourceDocument
 from src.storage import count_documents, record_pipeline_run, save_documents
 

@@ -142,3 +142,10 @@ def test_search_papers_filters_safely(tmp_path: Path) -> None:
     assert len(search_papers(query="Transformer", db_path=db_path)) == 1
     # Parameterized SQL safely handles quote characters.
     assert search_papers(query="' OR '1'='1", db_path=db_path) == []
+
+
+def test_foundational_seed_list_has_20_unique_ids() -> None:
+    from src.research.arxiv_client import FOUNDATIONAL_ARXIV_IDS
+
+    assert len(FOUNDATIONAL_ARXIV_IDS) == 20
+    assert len(set(FOUNDATIONAL_ARXIV_IDS)) == 20

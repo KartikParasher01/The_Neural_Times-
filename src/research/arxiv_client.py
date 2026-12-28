@@ -20,7 +20,7 @@ import requests
 from pydantic import ValidationError
 
 from src.schemas import ResearchPaper
-from src.storage import DEFAULT_DB_PATH, count_papers, save_papers
+from src.storage import DEFAULT_DB_PATH, count_papers, save_papers, search_papers
 
 logger = logging.getLogger(__name__)
 
@@ -34,15 +34,28 @@ ATOM_NS = "http://www.w3.org/2005/Atom"
 ARXIV_NS = "http://arxiv.org/schemas/atom"
 NS = {"atom": ATOM_NS, "arxiv": ARXIV_NS}
 
-# Starter seed list of foundational AI papers (fetched live from arXiv API).
+# Starter seed list of 20 foundational AI papers (fetched live from arXiv API).
 FOUNDATIONAL_ARXIV_IDS = (
-    "1706.03762",  # Attention Is All You Need
+    "1512.03385",  # ResNet
+    "1706.03762",  # Attention Is All You Need (Transformer)
     "1810.04805",  # BERT
     "2005.11401",  # Retrieval-Augmented Generation (RAG)
-    "2106.09685",  # LoRA
-    "2210.03629",  # ReAct
+    "2005.14165",  # GPT-3
+    "2006.11239",  # DDPM (Diffusion Models)
+    "2010.11929",  # ViT (Vision Transformer)
     "2103.00020",  # CLIP
+    "2106.09685",  # LoRA
+    "2112.10752",  # Latent Diffusion Models (Stable Diffusion)
+    "2201.11903",  # Chain-of-Thought Prompting (CoT)
+    "2203.02155",  # InstructGPT
+    "2205.14135",  # FlashAttention
+    "2210.03629",  # ReAct
+    "2302.13971",  # LLaMA
+    "2305.14314",  # QLoRA
+    "2305.18290",  # DPO (Direct Preference Optimization)
     "2310.06770",  # SWE-bench
+    "2401.04088",  # Mixtral of Experts
+    "2501.12948",  # DeepSeek-R1
 )
 
 _ID_VERSION_RE = re.compile(r"^(?P<base>.+?)(?P<version>v\d+)?$")
@@ -299,6 +312,26 @@ def main() -> int:
         help="Max recent papers to fetch (default: 10).",
     )
     parser.add_argument(
+        "--search",
+        action="store_true",
+        help="Search stored papers in SQLite (combine with --query/--category/--year/--author).",
+    )
+    parser.add_argument("--query", type=str, default=None, help="Keyword filter for --search.")
+    parser.add_argument("--category", type=str, default=None, help="arXiv category filter (e.g. cs.CL).")
+    parser.add_argument("--year", type=int, default=None, help="Publication year filter (e.g. 2023).")
+    parser.add_argument("--author", type=str, default=None, help="Author name filter for --search.")
+    parser.add_argument(
+        "--foundational-only",
+        action="store_true",
+        help="Show only foundational papers when using --search.",
+    )
+    parser.add_argument(
+        "--limit",
+        type=int,
+        default=20,
+        help="Max results to display with --search (default: 20).",
+    )
+    parser.add_argument(
         "--db-path",
         type=Path,
         default=DEFAULT_DB_PATH,
@@ -306,8 +339,30 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    if not args.seed_foundational and not args.recent:
-        parser.error("Choose at least one of --seed-foundational or --recent.")
+    if not args.seed_foundational and not args.recent and not args.search:
+        parser.error("Choose at least one of --seed-foundational, --recent, or --search.")
+
+    if args.search and not (args.seed_foundational or args.recent):
+        matches = search_papers(
+            category=args.category,
+            year=args.year,
+            author=args.author,
+            query=args.query,
+            foundational_only=args.foundational_only,
+            limit=args.limit,
+            db_path=args.db_path,
+        )
+        print(f"Found {len(matches)} paper(s):")
+        for paper in matches:
+            year_text = paper["published_at"][:4] if paper["published_at"] else "N/A"
+            tag = " [foundational]" if paper["is_foundational"] else ""
+            ver = paper["version"] or ""
+            print(
+                f"- {paper['arxiv_id']}{ver} ({year_text}, {paper['primary_category']})"
+                f"{tag}: {paper['title']}"
+            )
+            print(f"  {paper['abs_url']}")
+        return 0
 
     _configure_logging()
     all_papers: list[ResearchPaper] = []
@@ -363,6 +418,28 @@ def main() -> int:
         total_invalid,
         total_in_db,
     )
+
+    if args.search:
+        matches = search_papers(
+            category=args.category,
+            year=args.year,
+            author=args.author,
+            query=args.query,
+            foundational_only=args.foundational_only,
+            limit=args.limit,
+            db_path=args.db_path,
+        )
+        print(f"Found {len(matches)} paper(s):")
+        for paper in matches:
+            year_text = paper["published_at"][:4] if paper["published_at"] else "N/A"
+            tag = " [foundational]" if paper["is_foundational"] else ""
+            ver = paper["version"] or ""
+            print(
+                f"- {paper['arxiv_id']}{ver} ({year_text}, {paper['primary_category']})"
+                f"{tag}: {paper['title']}"
+            )
+            print(f"  {paper['abs_url']}")
+
     return 0
 
 

@@ -631,12 +631,12 @@ Estimated part-time sequence. Milestones are quality gates, not deadlines. Compl
 
 ### Phase 2 — Research library (Week 3)
 
-- [ ] Implement arXiv metadata connector / reuse RSS raw records when appropriate.
-- [ ] Stable paper identity, version/DOI matching, authors and venue schema.
-- [ ] Seed 20–30 foundational papers with verified source links; add daily discovery.
+- [x] Implement arXiv metadata connector / reuse RSS raw records when appropriate.
+- [x] Stable paper identity, version/DOI matching, authors and venue schema.
+- [x] Seed 20–30 foundational papers with verified source links; add daily discovery.
 - [ ] Category filtering and predefined/structured summaries covering why, purpose, method, findings and caveats.
 - [ ] Human review; preserve preprint and publication status.
-- [ ] Add search/filter and duplicate/version tests.
+- [x] Add search/filter and duplicate/version tests.
 
 **Exit:** Searchable permanent dataset of reviewed papers, older and new, with stable identity and source links; repeated runs don't duplicate papers.
 

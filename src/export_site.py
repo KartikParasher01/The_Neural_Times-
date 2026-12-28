@@ -1,0 +1,224 @@
+"""Export approved local SQLite data as static JSON/JS for the preview website.
+
+Writes:
+- site/data.json  (clean read-model preview of what a future FastAPI API will serve)
+- site/data.js    (window.NEURAL_TIMES_DATA wrapper so file:// opens work too)
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sqlite3
+from contextlib import closing
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from src.news.edition_preview import IST, format_ist, trim_excerpt
+from src.storage import DEFAULT_DB_PATH, init_db, search_papers
+
+DEFAULT_SITE_DIR = Path("site")
+DEFAULT_STORY_LIMIT = 20
+DEFAULT_PER_SOURCE = 4
+DEFAULT_PAPER_LIMIT = 100
+
+
+def select_site_stories(
+    db_path: Path = DEFAULT_DB_PATH,
+    *,
+    limit: int = DEFAULT_STORY_LIMIT,
+    per_source: int = DEFAULT_PER_SOURCE,
+    include_search: bool = False,
+) -> tuple[list[dict[str, Any]], int, int]:
+    """Select diverse recent stories for the Today page.
+
+    Excludes uncurated `source_type='search'` (e.g. broad Tavily test queries)
+    by default so the front page stays curated RSS primary/news sources.
+    Returns (stories, total_eligible_docs, distinct_sources_count).
+    """
+    if limit <= 0 or per_source <= 0:
+        raise ValueError("limit and per_source must be positive integers")
+
+    init_db(db_path)
+    where_sql = "" if include_search else "WHERE source_type != 'search'"
+
+    with closing(sqlite3.connect(db_path)) as conn:
+        conn.row_factory = sqlite3.Row
+        stats_row = conn.execute(
+            f"""
+            SELECT COUNT(*) AS total_docs, COUNT(DISTINCT source_name) AS total_sources
+            FROM source_documents
+            {where_sql}
+            """
+        ).fetchone()
+        rows = conn.execute(
+            f"""
+            SELECT
+                article_id,
+                title,
+                summary,
+                source_name,
+                source_type,
+                source_url,
+                published_at,
+                fetched_at
+            FROM source_documents
+            {where_sql}
+            ORDER BY
+                CASE WHEN published_at IS NULL THEN 1 ELSE 0 END ASC,
+                published_at DESC,
+                fetched_at DESC
+            """
+        ).fetchall()
+
+    selected: list[dict[str, Any]] = []
+    counts_by_source: dict[str, int] = {}
+
+    for row in rows:
+        source_name = str(row["source_name"])
+        if counts_by_source.get(source_name, 0) >= per_source:
+            continue
+        counts_by_source[source_name] = counts_by_source.get(source_name, 0) + 1
+        selected.append(
+            {
+                "article_id": row["article_id"],
+                "title": row["title"],
+                "excerpt": trim_excerpt(row["summary"], max_chars=260),
+                "has_summary": bool(row["summary"] and str(row["summary"]).strip()),
+                "source_name": source_name,
+                "source_type": row["source_type"],
+                "source_url": row["source_url"],
+                "published_at": row["published_at"],
+                "published_ist": format_ist(row["published_at"]),
+                "fetched_at": row["fetched_at"],
+            }
+        )
+        if len(selected) >= limit:
+            break
+
+    return selected, int(stats_row["total_docs"]), int(stats_row["total_sources"])
+
+
+def build_site_payload(
+    db_path: Path = DEFAULT_DB_PATH,
+    *,
+    story_limit: int = DEFAULT_STORY_LIMIT,
+    per_source: int = DEFAULT_PER_SOURCE,
+    paper_limit: int = DEFAULT_PAPER_LIMIT,
+    include_search: bool = False,
+    generated_at: datetime | None = None,
+) -> dict[str, Any]:
+    """Assemble the static read-model JSON payload from SQLite."""
+    run_time = (generated_at or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    run_ist = run_time.astimezone(IST)
+
+    stories, total_news_docs, news_sources_count = select_site_stories(
+        db_path=db_path,
+        limit=story_limit,
+        per_source=per_source,
+        include_search=include_search,
+    )
+
+    raw_papers = search_papers(limit=paper_limit, db_path=db_path)
+    papers = [
+        {
+            "arxiv_id": p["arxiv_id"],
+            "version": p["version"],
+            "title": p["title"],
+            "abstract": p["abstract"],
+            "authors": p["authors"],
+            "categories": p["categories"],
+            "primary_category": p["primary_category"],
+            "published_at": p["published_at"],
+            "published_year": int(p["published_at"][:4]) if p["published_at"] else None,
+            "published_ist": format_ist(p["published_at"]),
+            "abs_url": p["abs_url"],
+            "pdf_url": p["pdf_url"],
+            "doi": p["doi"],
+            "journal_ref": p["journal_ref"],
+            "publication_status": p["publication_status"],
+            "is_foundational": bool(p["is_foundational"]),
+        }
+        for p in raw_papers
+    ]
+
+    foundational_count = sum(1 for p in papers if p["is_foundational"])
+
+    return {
+        "edition": {
+            "generated_at_utc": run_time.isoformat(),
+            "generated_at_ist": run_ist.strftime("%d %b %Y, %H:%M IST"),
+            "date_label": run_ist.strftime("%A, %d %B %Y"),
+            "includes_search": include_search,
+        },
+        "stats": {
+            "news_documents_total": total_news_docs,
+            "news_sources_active": news_sources_count,
+            "stories_displayed": len(stories),
+            "papers_total": len(papers),
+            "papers_foundational": foundational_count,
+        },
+        "stories": stories,
+        "papers": papers,
+    }
+
+
+def export_site(
+    db_path: Path = DEFAULT_DB_PATH,
+    site_dir: Path = DEFAULT_SITE_DIR,
+    *,
+    story_limit: int = DEFAULT_STORY_LIMIT,
+    per_source: int = DEFAULT_PER_SOURCE,
+    include_search: bool = False,
+    generated_at: datetime | None = None,
+) -> tuple[Path, Path]:
+    """Write site/data.json and site/data.js from SQLite."""
+    payload = build_site_payload(
+        db_path=db_path,
+        story_limit=story_limit,
+        per_source=per_source,
+        include_search=include_search,
+        generated_at=generated_at,
+    )
+    site_dir.mkdir(parents=True, exist_ok=True)
+
+    json_text = json.dumps(payload, indent=2, ensure_ascii=False)
+    json_path = site_dir / "data.json"
+    json_path.write_text(json_text + "\n", encoding="utf-8", newline="\n")
+
+    # Escape </ so embedded strings cannot accidentally terminate a <script> tag.
+    safe_js_json = json_text.replace("</", "<\\/")
+    js_path = site_dir / "data.js"
+    js_path.write_text(
+        f"window.NEURAL_TIMES_DATA = {safe_js_json};\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    return json_path, js_path
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Export real SQLite data to site/data.json and site/data.js."
+    )
+    parser.add_argument("--story-limit", type=int, default=DEFAULT_STORY_LIMIT)
+    parser.add_argument("--per-source", type=int, default=DEFAULT_PER_SOURCE)
+    parser.add_argument(
+        "--include-search",
+        action="store_true",
+        help="Include uncurated search (Tavily) rows on the Today page.",
+    )
+    args = parser.parse_args()
+
+    json_path, js_path = export_site(
+        story_limit=args.story_limit,
+        per_source=args.per_source,
+        include_search=args.include_search,
+    )
+    print(f"Exported site data to {json_path.as_posix()} and {js_path.as_posix()}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

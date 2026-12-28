@@ -16,6 +16,8 @@ data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+site/data.json
+site/data.js
 *.db
 *.sqlite
 *.sqlite3

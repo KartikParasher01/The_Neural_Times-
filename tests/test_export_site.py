@@ -1,0 +1,118 @@
+"""Offline unit tests for the static site read-model exporter."""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+from src.export_site import export_site
+from src.news.rss_collector import make_article_id
+from src.schemas import ResearchPaper, SourceDocument
+from src.storage import save_documents, save_papers
+
+T_NOW = datetime(2026, 12, 28, 12, 0, 0, tzinfo=timezone.utc)
+
+
+def _news_doc(
+    url: str,
+    title: str,
+    *,
+    source_name: str = "OpenAI",
+    source_type: str = "rss",
+    published_at: datetime | None = T_NOW,
+) -> SourceDocument:
+    return SourceDocument(
+        article_id=make_article_id(url),
+        title=title,
+        summary="Plain summary.",
+        source_name=source_name,
+        source_type=source_type,
+        source_url=url,
+        canonical_url=url,
+        published_at=published_at,
+        fetched_at=T_NOW,
+    )
+
+
+def test_export_site_excludes_search_rows_by_default_and_escapes_script_close(
+    tmp_path: Path,
+) -> None:
+    db_path = tmp_path / "site.db"
+    save_documents(
+        [
+            _news_doc("https://openai.com/a", "Safe </script> Title"),
+            _news_doc(
+                "https://spam.example.com/b",
+                "Tavily Noise",
+                source_name="Tavily",
+                source_type="search",
+            ),
+            _news_doc(
+                "https://deepmind.google/c",
+                "Undated Entry",
+                source_name="Google DeepMind",
+                published_at=None,
+            ),
+        ],
+        db_path=db_path,
+    )
+    save_papers(
+        [
+            ResearchPaper(
+                arxiv_id="1706.03762",
+                version="v7",
+                title="Attention Is All You Need",
+                abstract="Transformer paper.",
+                authors=["Ashish Vaswani"],
+                categories=["cs.CL"],
+                primary_category="cs.CL",
+                published_at=datetime(2017, 6, 12, 17, 57, 34, tzinfo=timezone.utc),
+                fetched_at=T_NOW,
+                abs_url="https://arxiv.org/abs/1706.03762",
+                pdf_url="https://arxiv.org/pdf/1706.03762v7",
+                is_foundational=True,
+            )
+        ],
+        db_path=db_path,
+    )
+
+    json_path, js_path = export_site(db_path=db_path, site_dir=tmp_path / "site", generated_at=T_NOW)
+    payload = json.loads(json_path.read_text(encoding="utf-8"))
+
+    assert payload["stats"]["news_documents_total"] == 2
+    assert payload["stats"]["news_sources_active"] == 2
+    assert [s["title"] for s in payload["stories"]] == ["Safe </script> Title", "Undated Entry"]
+    assert payload["stories"][1]["published_ist"] == "Unknown publication date"
+    assert payload["stats"]["papers_total"] == 1
+    assert payload["stats"]["papers_foundational"] == 1
+
+    js_text = js_path.read_text(encoding="utf-8")
+    assert js_text.startswith("window.NEURAL_TIMES_DATA = ")
+    assert "</script>" not in js_text
+    assert "<\\/script>" in js_text
+
+
+def test_export_site_can_include_search_rows_when_requested(tmp_path: Path) -> None:
+    db_path = tmp_path / "site.db"
+    save_documents(
+        [
+            _news_doc("https://openai.com/a", "RSS Story"),
+            _news_doc(
+                "https://example.com/b",
+                "Search Story",
+                source_name="Tavily",
+                source_type="search",
+            ),
+        ],
+        db_path=db_path,
+    )
+    json_path, _ = export_site(
+        db_path=db_path,
+        site_dir=tmp_path / "site",
+        include_search=True,
+        generated_at=T_NOW,
+    )
+    payload = json.loads(json_path.read_text(encoding="utf-8"))
+    assert payload["stats"]["news_documents_total"] == 2
+    assert {s["source_name"] for s in payload["stories"]} == {"OpenAI", "Tavily"}

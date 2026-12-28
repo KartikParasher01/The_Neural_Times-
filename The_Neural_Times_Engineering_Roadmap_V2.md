@@ -624,8 +624,8 @@ Estimated part-time sequence. Milestones are quality gates, not deadlines. Compl
 - [x] Add source error isolation, logging, timeout and fixture-based tests.
 - [ ] Expand shared connector interfaces and source configuration only after basic functionality works.
 - [x] Introduce SQLite/local storage and idempotent upsert, incremental checkpoints and run metrics.
-- [ ] Add targeted Tavily search only after access/quota validation.
-- [ ] Generate one manually reviewed sample daily edition.
+- [x] Add targeted Tavily search only after access/quota validation.
+- [x] Generate one manually reviewed sample daily edition.
 
 **Exit:** Running the CLI twice produces no persistent duplicates, multiple sources fail independently, real records have original URLs and actual timestamps, tests pass, and a manually reviewed sample edition is possible.
 

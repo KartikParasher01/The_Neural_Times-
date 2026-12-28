@@ -39,6 +39,16 @@ CREATE TABLE IF NOT EXISTS pipeline_runs (
     skipped_duplicates INTEGER NOT NULL,
     raw_output_path TEXT
 );
+
+CREATE TABLE IF NOT EXISTS usage_events (
+    event_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    recorded_at TEXT NOT NULL,
+    provider TEXT NOT NULL,
+    requests INTEGER NOT NULL,
+    credits INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    detail TEXT
+);
 """
 
 
@@ -166,4 +176,41 @@ def count_documents(db_path: Path = DEFAULT_DB_PATH) -> int:
     init_db(db_path)
     with closing(_connect(db_path)) as conn:
         row = conn.execute("SELECT COUNT(*) FROM source_documents").fetchone()
+        return int(row[0])
+
+
+def record_usage_event(
+    *,
+    recorded_at: datetime,
+    provider: str,
+    requests_count: int,
+    credits: int,
+    status: str,
+    detail: str | None = None,
+    db_path: Path = DEFAULT_DB_PATH,
+) -> int:
+    """Record API usage/credit consumption in usage_events and return event_id."""
+    init_db(db_path)
+    recorded_iso = recorded_at.astimezone(timezone.utc).isoformat()
+    with closing(_connect(db_path)) as conn:
+        with conn:
+            cursor = conn.execute(
+                """
+                INSERT INTO usage_events (
+                    recorded_at, provider, requests, credits, status, detail
+                ) VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (recorded_iso, provider, requests_count, credits, status, detail),
+            )
+            return int(cursor.lastrowid)
+
+
+def total_credits_used(provider: str, db_path: Path = DEFAULT_DB_PATH) -> int:
+    """Return cumulative logged credits for a given provider."""
+    init_db(db_path)
+    with closing(_connect(db_path)) as conn:
+        row = conn.execute(
+            "SELECT COALESCE(SUM(credits), 0) FROM usage_events WHERE provider = ?",
+            (provider,),
+        ).fetchone()
         return int(row[0])

@@ -623,7 +623,7 @@ Estimated part-time sequence. Milestones are quality gates, not deadlines. Compl
 - [x] Parse, normalize, validate, canonicalize URLs, generate deterministic IDs, deduplicate and write JSONL.
 - [x] Add source error isolation, logging, timeout and fixture-based tests.
 - [ ] Expand shared connector interfaces and source configuration only after basic functionality works.
-- [ ] Introduce SQLite/local storage and idempotent upsert, incremental checkpoints and run metrics.
+- [x] Introduce SQLite/local storage and idempotent upsert, incremental checkpoints and run metrics.
 - [ ] Add targeted Tavily search only after access/quota validation.
 - [ ] Generate one manually reviewed sample daily edition.
 

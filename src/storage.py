@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from src.schemas import ResearchPaper, SourceDocument
+from src.schemas import GitHubRepository, RepositorySnapshot, ResearchPaper, SourceDocument
 
 DEFAULT_DB_PATH = Path("data/neural_times.db")
 
@@ -70,6 +70,34 @@ CREATE TABLE IF NOT EXISTS research_papers (
     journal_ref TEXT,
     publication_status TEXT NOT NULL,
     is_foundational INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS github_repositories (
+    repo_id INTEGER PRIMARY KEY,
+    full_name TEXT NOT NULL,
+    owner TEXT NOT NULL,
+    description TEXT,
+    repo_url TEXT NOT NULL,
+    language TEXT,
+    topics_json TEXT NOT NULL,
+    license_spdx TEXT,
+    archived INTEGER NOT NULL DEFAULT 0,
+    is_fork INTEGER NOT NULL DEFAULT 0,
+    pushed_at TEXT,
+    fetched_at TEXT NOT NULL,
+    last_seen_at TEXT NOT NULL,
+    category TEXT
+);
+
+CREATE TABLE IF NOT EXISTS repository_snapshots (
+    repo_id INTEGER NOT NULL,
+    snapshot_date TEXT NOT NULL,
+    observed_at TEXT NOT NULL,
+    stars INTEGER NOT NULL,
+    forks INTEGER NOT NULL,
+    open_issues INTEGER NOT NULL,
+    PRIMARY KEY (repo_id, snapshot_date),
+    FOREIGN KEY (repo_id) REFERENCES github_repositories(repo_id)
 );
 """
 
@@ -425,4 +453,175 @@ def count_papers(db_path: Path = DEFAULT_DB_PATH) -> int:
     init_db(db_path)
     with closing(_connect(db_path)) as conn:
         row = conn.execute("SELECT COUNT(*) FROM research_papers").fetchone()
+        return int(row[0])
+
+
+def save_repositories(
+    repos: list[GitHubRepository],
+    snapshots: list[RepositorySnapshot],
+    db_path: Path = DEFAULT_DB_PATH,
+) -> tuple[int, int, int]:
+    """Upsert GitHub repos and daily snapshots idempotently.
+
+    Returns (repos_inserted, repos_updated, snapshots_upserted).
+    Preserves original first-seen `fetched_at` on existing repositories.
+    """
+    init_db(db_path)
+    repos_inserted = 0
+    repos_updated = 0
+    snapshots_upserted = 0
+
+    with closing(_connect(db_path)) as conn:
+        with conn:
+            for repo in repos:
+                pushed_iso = (
+                    repo.pushed_at.astimezone(timezone.utc).isoformat()
+                    if repo.pushed_at is not None
+                    else None
+                )
+                fetched_iso = repo.fetched_at.astimezone(timezone.utc).isoformat()
+                topics_json = json.dumps(repo.topics, ensure_ascii=False)
+
+                existing = conn.execute(
+                    "SELECT category FROM github_repositories WHERE repo_id = ?",
+                    (repo.repo_id,),
+                ).fetchone()
+
+                if existing is None:
+                    conn.execute(
+                        """
+                        INSERT INTO github_repositories (
+                            repo_id, full_name, owner, description, repo_url,
+                            language, topics_json, license_spdx, archived, is_fork,
+                            pushed_at, fetched_at, last_seen_at, category
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            repo.repo_id,
+                            repo.full_name,
+                            repo.owner,
+                            repo.description,
+                            str(repo.repo_url),
+                            repo.language,
+                            topics_json,
+                            repo.license_spdx,
+                            1 if repo.archived else 0,
+                            1 if repo.is_fork else 0,
+                            pushed_iso,
+                            fetched_iso,
+                            fetched_iso,
+                            repo.category,
+                        ),
+                    )
+                    repos_inserted += 1
+                else:
+                    category = repo.category or existing[0]
+                    conn.execute(
+                        """
+                        UPDATE github_repositories SET
+                            full_name = ?, owner = ?, description = ?, repo_url = ?,
+                            language = ?, topics_json = ?, license_spdx = ?,
+                            archived = ?, is_fork = ?, pushed_at = ?,
+                            last_seen_at = ?, category = ?
+                        WHERE repo_id = ?
+                        """,
+                        (
+                            repo.full_name,
+                            repo.owner,
+                            repo.description,
+                            str(repo.repo_url),
+                            repo.language,
+                            topics_json,
+                            repo.license_spdx,
+                            1 if repo.archived else 0,
+                            1 if repo.is_fork else 0,
+                            pushed_iso,
+                            fetched_iso,
+                            category,
+                            repo.repo_id,
+                        ),
+                    )
+                    repos_updated += 1
+
+            for snap in snapshots:
+                observed_iso = snap.observed_at.astimezone(timezone.utc).isoformat()
+                conn.execute(
+                    """
+                    INSERT INTO repository_snapshots (
+                        repo_id, snapshot_date, observed_at, stars, forks, open_issues
+                    ) VALUES (?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(repo_id, snapshot_date) DO UPDATE SET
+                        observed_at = excluded.observed_at,
+                        stars = excluded.stars,
+                        forks = excluded.forks,
+                        open_issues = excluded.open_issues
+                    """,
+                    (
+                        snap.repo_id,
+                        snap.snapshot_date,
+                        observed_iso,
+                        snap.stars,
+                        snap.forks,
+                        snap.open_issues,
+                    ),
+                )
+                snapshots_upserted += 1
+
+    return repos_inserted, repos_updated, snapshots_upserted
+
+
+def list_repositories_with_snapshots(
+    db_path: Path = DEFAULT_DB_PATH,
+) -> list[dict[str, Any]]:
+    """Return non-archived, non-fork repos with latest and previous snapshot data."""
+    init_db(db_path)
+    with closing(_connect(db_path)) as conn:
+        conn.row_factory = sqlite3.Row
+        repo_rows = conn.execute(
+            """
+            SELECT * FROM github_repositories
+            WHERE archived = 0 AND is_fork = 0
+            ORDER BY repo_id ASC
+            """
+        ).fetchall()
+
+        results: list[dict[str, Any]] = []
+        for row in repo_rows:
+            snaps = conn.execute(
+                """
+                SELECT snapshot_date, observed_at, stars, forks, open_issues
+                FROM repository_snapshots
+                WHERE repo_id = ?
+                ORDER BY snapshot_date DESC
+                LIMIT 2
+                """,
+                (row["repo_id"],),
+            ).fetchall()
+            if not snaps:
+                continue
+
+            item = dict(row)
+            item["topics"] = json.loads(item.pop("topics_json"))
+            item["archived"] = bool(item["archived"])
+            item["is_fork"] = bool(item["is_fork"])
+            item["latest_snapshot"] = dict(snaps[0])
+            item["previous_snapshot"] = dict(snaps[1]) if len(snaps) > 1 else None
+            results.append(item)
+
+    return results
+
+
+def count_repositories(db_path: Path = DEFAULT_DB_PATH) -> int:
+    """Return total unique repositories stored in github_repositories."""
+    init_db(db_path)
+    with closing(_connect(db_path)) as conn:
+        row = conn.execute("SELECT COUNT(*) FROM github_repositories").fetchone()
+        return int(row[0])
+
+
+def count_snapshots(db_path: Path = DEFAULT_DB_PATH) -> int:
+    """Return total daily snapshots stored in repository_snapshots."""
+    init_db(db_path)
+    with closing(_connect(db_path)) as conn:
+        row = conn.execute("SELECT COUNT(*) FROM repository_snapshots").fetchone()
         return int(row[0])

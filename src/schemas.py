@@ -127,3 +127,81 @@ class ResearchPaper(BaseModel):
         if value.tzinfo is None or value.utcoffset() is None:
             raise ValueError("timestamps must be timezone-aware")
         return value.astimezone(timezone.utc)
+
+
+class GitHubRepository(BaseModel):
+    """Stable metadata contract for an AI repository (Phase 3 Developers desk).
+
+    Uses GitHub's numeric `repo_id` instead of `full_name` because repositories
+    can be renamed or transferred across owners.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    repo_id: int = Field(gt=0)
+    full_name: str
+    owner: str
+    description: str | None = None
+    repo_url: HttpUrl
+    language: str | None = None
+    topics: list[str] = Field(default_factory=list)
+    license_spdx: str | None = None
+    archived: bool = False
+    is_fork: bool = False
+    pushed_at: datetime | None = None
+    fetched_at: datetime
+    category: str | None = None
+
+    @field_validator("full_name", "owner")
+    @classmethod
+    def require_non_empty_repo_field(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("field must not be empty")
+        return cleaned
+
+    @field_validator("description", "language", "license_spdx", "category", mode="before")
+    @classmethod
+    def blank_repo_field_to_none(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = " ".join(str(value).split())
+        if not cleaned or cleaned.upper() == "NOASSERTION":
+            return None
+        return cleaned
+
+    @field_validator("pushed_at", "fetched_at")
+    @classmethod
+    def require_repo_utc_aware(cls, value: datetime | None) -> datetime | None:
+        if value is None:
+            return None
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("timestamps must be timezone-aware")
+        return value.astimezone(timezone.utc)
+
+
+class RepositorySnapshot(BaseModel):
+    """Point-in-time GitHub metrics observation keyed by (repo_id, snapshot_date)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    repo_id: int = Field(gt=0)
+    snapshot_date: str
+    observed_at: datetime
+    stars: int = Field(ge=0)
+    forks: int = Field(ge=0)
+    open_issues: int = Field(ge=0)
+
+    @field_validator("snapshot_date")
+    @classmethod
+    def validate_iso_date(cls, value: str) -> str:
+        cleaned = value.strip()
+        datetime.strptime(cleaned, "%Y-%m-%d")
+        return cleaned
+
+    @field_validator("observed_at")
+    @classmethod
+    def require_snapshot_utc_aware(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("observed_at must be timezone-aware")
+        return value.astimezone(timezone.utc)

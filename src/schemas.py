@@ -205,3 +205,119 @@ class RepositorySnapshot(BaseModel):
         if value.tzinfo is None or value.utcoffset() is None:
             raise ValueError("observed_at must be timezone-aware")
         return value.astimezone(timezone.utc)
+
+
+ModelCategory = Literal[
+    "General-purpose LLMs",
+    "Reasoning",
+    "Coding",
+    "Multimodal",
+    "Image generation",
+    "Video generation",
+    "Audio and speech",
+    "Embeddings",
+    "Rerankers",
+]
+
+
+class ModelReleaseEvent(BaseModel):
+    """Single dated milestone inside a model's release history."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    date: str
+    version: str
+    note: str
+
+
+class ModelBenchmarkSnapshot(BaseModel):
+    """Cohort-aware benchmark record attached to a model version.
+
+    Values stay None when unavailable; never fabricate scores or mix cohorts.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    benchmark_name: str
+    cohort: str
+    metric: str
+    value: float | None = None
+    unit: str = "%"
+    direction: Literal["higher", "lower"] = "higher"
+    source_url: HttpUrl | None = None
+    source_type: Literal["vendor", "independent", "sample"] = "sample"
+    verification_status: Literal["verified", "incomplete", "non_comparable", "sample"] = "sample"
+
+
+class ModelVersion(BaseModel):
+    """Scalable data contract for the Global AI Model Directory (Phase 4).
+
+    Unknown prices, context limits, speeds, and benchmarks stay None (never invented).
+    Every record carries source provenance, last_verified date, and data_status.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    model_id: str
+    slug: str
+    name: str
+    family: str
+    version: str
+    developer: str
+    country: str
+    logo_code: str
+    logo_color: str = "#231f1b"
+    short_description: str
+    overview: str
+    categories: list[ModelCategory] = Field(min_length=1)
+    primary_capabilities: list[str] = Field(default_factory=list)
+    use_cases: list[str] = Field(default_factory=list)
+    strengths: list[str] = Field(default_factory=list)
+    limitations: list[str] = Field(default_factory=list)
+    input_modalities: list[str] = Field(default_factory=list)
+    output_modalities: list[str] = Field(default_factory=list)
+    access_type: Literal["proprietary_api", "open_weights", "both", "research_access"]
+    api_pricing_tier: Literal["free", "freemium", "paid", "none"]
+    license_name: str
+    license_type: Literal["proprietary", "permissive", "restrictive", "unknown"]
+    context_window: int | None = Field(default=None, ge=0)
+    max_input_tokens: int | None = Field(default=None, ge=0)
+    max_output_tokens: int | None = Field(default=None, ge=0)
+    input_price_per_1m: float | None = Field(default=None, ge=0)
+    output_price_per_1m: float | None = Field(default=None, ge=0)
+    cached_input_price_per_1m: float | None = Field(default=None, ge=0)
+    pricing_unit: str = "USD per 1M tokens"
+    pricing_note: str | None = None
+    pricing_currency: str = "USD"
+    supported_features: list[str] = Field(default_factory=list)
+    release_date: str | None = None
+    release_history: list[ModelReleaseEvent] = Field(default_factory=list)
+    inference_speed_note: str | None = None
+    task_suitability: str | None = None
+    python_example: str | None = None
+    docs_url: HttpUrl | None = None
+    model_card_url: HttpUrl | None = None
+    repo_url: HttpUrl | None = None
+    source_url: HttpUrl | None = None
+    last_verified: str | None = None
+    data_status: Literal["verified", "sample", "partial"] = "sample"
+    benchmarks: list[ModelBenchmarkSnapshot] = Field(default_factory=list)
+
+    @field_validator("model_id", "slug", "name", "family", "version", "developer", "country", "logo_code")
+    @classmethod
+    def require_non_empty_model_field(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("field must not be empty")
+        return cleaned
+
+    @field_validator("release_date", "last_verified", mode="before")
+    @classmethod
+    def validate_optional_iso_date(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = str(value).strip()
+        if not cleaned:
+            return None
+        datetime.strptime(cleaned, "%Y-%m-%d")
+        return cleaned

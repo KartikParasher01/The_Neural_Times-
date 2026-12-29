@@ -9,7 +9,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from src.schemas import GitHubRepository, RepositorySnapshot, ResearchPaper, SourceDocument
+from src.schemas import (
+    GitHubRepository,
+    ModelVersion,
+    RepositorySnapshot,
+    ResearchPaper,
+    SourceDocument,
+)
 
 DEFAULT_DB_PATH = Path("data/neural_times.db")
 
@@ -98,6 +104,25 @@ CREATE TABLE IF NOT EXISTS repository_snapshots (
     open_issues INTEGER NOT NULL,
     PRIMARY KEY (repo_id, snapshot_date),
     FOREIGN KEY (repo_id) REFERENCES github_repositories(repo_id)
+);
+
+CREATE TABLE IF NOT EXISTS model_versions (
+    model_id TEXT PRIMARY KEY,
+    slug TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    family TEXT NOT NULL,
+    developer TEXT NOT NULL,
+    country TEXT NOT NULL,
+    access_type TEXT NOT NULL,
+    api_pricing_tier TEXT NOT NULL,
+    license_type TEXT NOT NULL,
+    context_window INTEGER,
+    input_price_per_1m REAL,
+    release_date TEXT,
+    data_status TEXT NOT NULL,
+    last_verified TEXT,
+    payload_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL
 );
 """
 
@@ -624,4 +649,159 @@ def count_snapshots(db_path: Path = DEFAULT_DB_PATH) -> int:
     init_db(db_path)
     with closing(_connect(db_path)) as conn:
         row = conn.execute("SELECT COUNT(*) FROM repository_snapshots").fetchone()
+        return int(row[0])
+
+
+def save_models(
+    models: list[ModelVersion],
+    db_path: Path = DEFAULT_DB_PATH,
+    *,
+    updated_at: datetime | None = None,
+) -> tuple[int, int]:
+    """Upsert ModelVersion records idempotently by model_id.
+
+    Stores queryable filter columns alongside the full validated JSON payload so
+    the schema scales cleanly to hundreds of model versions across modalities.
+    Returns (inserted_new, updated_existing).
+    """
+    init_db(db_path)
+    now_iso = (updated_at or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat()
+    inserted = 0
+    updated = 0
+
+    with closing(_connect(db_path)) as conn:
+        with conn:
+            for model in models:
+                payload_json = model.model_dump_json()
+                exists = conn.execute(
+                    "SELECT 1 FROM model_versions WHERE model_id = ?",
+                    (model.model_id,),
+                ).fetchone()
+
+                if exists is None:
+                    conn.execute(
+                        """
+                        INSERT INTO model_versions (
+                            model_id, slug, name, family, developer, country,
+                            access_type, api_pricing_tier, license_type,
+                            context_window, input_price_per_1m, release_date,
+                            data_status, last_verified, payload_json, updated_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            model.model_id,
+                            model.slug,
+                            model.name,
+                            model.family,
+                            model.developer,
+                            model.country,
+                            model.access_type,
+                            model.api_pricing_tier,
+                            model.license_type,
+                            model.context_window,
+                            model.input_price_per_1m,
+                            model.release_date,
+                            model.data_status,
+                            model.last_verified,
+                            payload_json,
+                            now_iso,
+                        ),
+                    )
+                    inserted += 1
+                else:
+                    conn.execute(
+                        """
+                        UPDATE model_versions SET
+                            slug = ?, name = ?, family = ?, developer = ?, country = ?,
+                            access_type = ?, api_pricing_tier = ?, license_type = ?,
+                            context_window = ?, input_price_per_1m = ?, release_date = ?,
+                            data_status = ?, last_verified = ?, payload_json = ?,
+                            updated_at = ?
+                        WHERE model_id = ?
+                        """,
+                        (
+                            model.slug,
+                            model.name,
+                            model.family,
+                            model.developer,
+                            model.country,
+                            model.access_type,
+                            model.api_pricing_tier,
+                            model.license_type,
+                            model.context_window,
+                            model.input_price_per_1m,
+                            model.release_date,
+                            model.data_status,
+                            model.last_verified,
+                            payload_json,
+                            now_iso,
+                            model.model_id,
+                        ),
+                    )
+                    updated += 1
+
+    return inserted, updated
+
+
+def list_models(
+    db_path: Path = DEFAULT_DB_PATH,
+    *,
+    developer: str | None = None,
+    country: str | None = None,
+    license_type: str | None = None,
+    api_pricing_tier: str | None = None,
+    min_context: int | None = None,
+    max_input_price: float | None = None,
+    query: str | None = None,
+) -> list[dict[str, Any]]:
+    """Query model_versions with independent parameterized SQL filters."""
+    init_db(db_path)
+    clauses: list[str] = []
+    params: list[Any] = []
+
+    if developer and developer.strip():
+        clauses.append("developer = ?")
+        params.append(developer.strip())
+    if country and country.strip():
+        clauses.append("country = ?")
+        params.append(country.strip())
+    if license_type and license_type.strip():
+        clauses.append("license_type = ?")
+        params.append(license_type.strip())
+    if api_pricing_tier and api_pricing_tier.strip():
+        clauses.append("api_pricing_tier = ?")
+        params.append(api_pricing_tier.strip())
+    if min_context is not None:
+        clauses.append("context_window IS NOT NULL AND context_window >= ?")
+        params.append(min_context)
+    if max_input_price is not None:
+        clauses.append("input_price_per_1m IS NOT NULL AND input_price_per_1m <= ?")
+        params.append(max_input_price)
+    if query and query.strip():
+        like = f"%{query.strip()}%"
+        clauses.append("(name LIKE ? OR developer LIKE ? OR payload_json LIKE ?)")
+        params.extend([like, like, like])
+
+    where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+    with closing(_connect(db_path)) as conn:
+        rows = conn.execute(
+            f"""
+            SELECT payload_json FROM model_versions
+            {where_sql}
+            ORDER BY
+                CASE WHEN release_date IS NULL THEN 1 ELSE 0 END ASC,
+                release_date DESC,
+                name ASC
+            """,
+            params,
+        ).fetchall()
+
+    return [json.loads(row[0]) for row in rows]
+
+
+def count_models(db_path: Path = DEFAULT_DB_PATH) -> int:
+    """Return total unique model versions stored in model_versions."""
+    init_db(db_path)
+    with closing(_connect(db_path)) as conn:
+        row = conn.execute("SELECT COUNT(*) FROM model_versions").fetchone()
         return int(row[0])

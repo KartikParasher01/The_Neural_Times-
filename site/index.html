@@ -22,10 +22,10 @@
         <button class="nav-tab is-active" type="button" data-desk="today">Today</button>
         <button class="nav-tab" type="button" data-desk="research">Research</button>
         <button class="nav-tab" type="button" data-desk="developers">Developers</button>
-        <button class="nav-tab is-upcoming" type="button" data-desk="models" data-phase="Phase 4">Models</button>
+        <button class="nav-tab" type="button" data-desk="models">Models</button>
         <button class="nav-tab is-upcoming" type="button" data-desk="industry" data-phase="Phase 5">Industry</button>
         <button class="nav-tab is-upcoming" type="button" data-desk="conversation" data-phase="Phase 6">Conversation</button>
-        <button class="nav-tab is-upcoming" type="button" data-desk="benchmarks" data-phase="Phase 7">Benchmarks</button>
+        <button class="nav-tab" type="button" data-desk="benchmarks">Benchmarks</button>
       </nav>
     </header>
 
@@ -132,6 +132,99 @@
       <div id="developers-list" class="developers-list"></div>
     </main>
 
+    <main id="desk-models" class="desk-view" hidden>
+      <section class="research-header">
+        <div>
+          <p class="eyebrow">Global AI Directory</p>
+          <h2 class="desk-title">AI Model Directory</h2>
+          <p class="desk-intro">
+            Discover and compare global proprietary, open-source, and open-weight models across
+            9 categories with independent filters, profiles, and side-by-side comparison.
+          </p>
+        </div>
+        <div id="models-stats" class="research-stats"></div>
+      </section>
+
+      <div class="preview-notice" role="note">
+        <strong>Sample catalog data:</strong> Entries below are clearly labelled <code>sample</code>
+        records demonstrating the full scalable schema. Unverified prices, token limits, inference speeds,
+        and benchmark scores remain <code>N/A</code>. Verify live specs at each official source link.
+      </div>
+
+      <div id="models-categories" class="filter-pills models-cats" role="group" aria-label="Model categories"></div>
+
+      <section class="models-toolbar" aria-label="Search and filter models">
+        <input
+          id="models-search"
+          class="search-input"
+          type="search"
+          placeholder="Search model name, developer, capability, or use case..."
+          aria-label="Search models"
+        />
+        <div class="toolbar-right">
+          <select id="models-sort" class="filter-select" aria-label="Sort models">
+            <option value="release_desc">Sort: Newest release</option>
+            <option value="name_asc">Sort: Name (A–Z)</option>
+            <option value="developer_asc">Sort: Developer (A–Z)</option>
+            <option value="context_desc">Sort: Largest context</option>
+            <option value="price_asc">Sort: Lowest input price</option>
+          </select>
+          <select id="models-pagesize" class="filter-select" aria-label="Items per page">
+            <option value="8">8 / page</option>
+            <option value="16">16 / page</option>
+            <option value="0">Show all</option>
+          </select>
+          <div class="view-toggle" role="group" aria-label="Display layout">
+            <button id="view-grid-btn" class="pill is-active" type="button">Grid</button>
+            <button id="view-table-btn" class="pill" type="button">Table</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="models-filters-grid" aria-label="Independent filters">
+        <select id="filter-developer" class="filter-select" aria-label="Developer"><option value="">All developers</option></select>
+        <select id="filter-country" class="filter-select" aria-label="Country"><option value="">All countries</option></select>
+        <select id="filter-license" class="filter-select" aria-label="License"><option value="">All licenses</option></select>
+        <select id="filter-tier" class="filter-select" aria-label="API access tier"><option value="">All access tiers</option></select>
+        <select id="filter-context" class="filter-select" aria-label="Context window">
+          <option value="">Any context window</option>
+          <option value="known">Known context only</option>
+          <option value="32k">32K+ tokens</option>
+          <option value="128k">128K+ tokens</option>
+        </select>
+        <select id="filter-price" class="filter-select" aria-label="Input pricing">
+          <option value="">Any pricing</option>
+          <option value="free">Free / local</option>
+          <option value="low">$1/1M or less</option>
+          <option value="unknown">Price N/A</option>
+        </select>
+        <select id="filter-year" class="filter-select" aria-label="Release year"><option value="">Any release year</option></select>
+        <button id="models-reset-filters" class="pill" type="button">Reset filters</button>
+      </section>
+
+      <p id="models-count" class="result-count"></p>
+      <div id="models-results"></div>
+      <div id="models-pagination" class="pagination-bar" aria-label="Pagination"></div>
+    </main>
+
+    <main id="desk-model-profile" class="desk-view" hidden>
+      <div id="model-profile-root" class="profile-root"></div>
+    </main>
+
+    <main id="desk-model-compare" class="desk-view" hidden>
+      <div id="model-compare-root"></div>
+    </main>
+
+    <main id="desk-benchmarks" class="desk-view" hidden>
+      <section class="research-header">
+        <div>
+          <p class="eyebrow">Cohort-Aware Comparisons</p>
+          <h2 class="desk-title">Benchmarks Desk</h2>
+        </div>
+      </section>
+      <div id="benchmarks-root"></div>
+    </main>
+
     <main id="desk-upcoming" class="desk-view" hidden>
       <section class="upcoming-panel">
         <p id="upcoming-phase" class="eyebrow"></p>
@@ -147,7 +240,19 @@
     </footer>
   </div>
 
+  <div id="compare-tray" class="compare-tray" hidden role="region" aria-label="Selected models for comparison">
+    <div class="compare-tray-left">
+      <strong id="compare-tray-count"></strong>
+      <div id="compare-chips" class="compare-chips"></div>
+    </div>
+    <div class="compare-tray-actions">
+      <button id="compare-clear-btn" class="pill" type="button">Clear</button>
+      <button id="compare-go-btn" class="back-btn" type="button">Compare Side by Side</button>
+    </div>
+  </div>
+
   <script src="data.js"></script>
+  <script src="models.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

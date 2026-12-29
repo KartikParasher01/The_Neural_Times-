@@ -16,11 +16,13 @@ from pathlib import Path
 from typing import Any
 
 from src.developers.github_client import rank_repositories
+from src.models.catalog import attach_similar_models
 from src.news.edition_preview import IST, format_ist, trim_excerpt
 from src.storage import (
     DEFAULT_DB_PATH,
     count_repositories,
     init_db,
+    list_models,
     list_repositories_with_snapshots,
     search_papers,
 )
@@ -161,6 +163,10 @@ def build_site_payload(
     )
     ranking_mode = repos[0]["ranking_mode"] if repos else "cold_start"
 
+    models = attach_similar_models(list_models(db_path=db_path), limit=3)
+    models_sample_count = sum(1 for m in models if m.get("data_status") == "sample")
+    models_countries = len({m["country"] for m in models}) if models else 0
+
     return {
         "edition": {
             "generated_at_utc": run_time.isoformat(),
@@ -177,10 +183,14 @@ def build_site_payload(
             "repos_total": repos_total,
             "repos_displayed": len(repos),
             "repos_ranking_mode": ranking_mode,
+            "models_total": len(models),
+            "models_sample_count": models_sample_count,
+            "models_countries": models_countries,
         },
         "stories": stories,
         "papers": papers,
         "repos": repos,
+        "models": models,
     }
 
 

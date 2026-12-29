@@ -1,0 +1,93 @@
+"""Offline unit tests for the redesigned Phase 4 AI Model Directory."""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+from src.export_site import export_site
+from src.models.catalog import attach_similar_models, load_models_seed, sync_models_seed
+from src.storage import count_models, list_models
+
+T_NOW = datetime(2026, 12, 29, 12, 0, 0, tzinfo=timezone.utc)
+
+EXPECTED_CATEGORIES = {
+    "General-purpose LLMs",
+    "Reasoning",
+    "Coding",
+    "Multimodal",
+    "Image generation",
+    "Video generation",
+    "Audio and speech",
+    "Embeddings",
+    "Rerankers",
+}
+
+
+def test_models_seed_validates_and_covers_all_9_categories() -> None:
+    models = load_models_seed()
+    assert len(models) == 20
+    assert len({m.model_id for m in models}) == 20
+    assert len({m.slug for m in models}) == 20
+
+    covered_cats = {cat for m in models for cat in m.categories}
+    assert covered_cats == EXPECTED_CATEGORIES
+
+    countries = {m.country for m in models}
+    assert {"USA", "China", "France", "Canada", "Germany"}.issubset(countries)
+    assert all(m.data_status == "sample" for m in models)
+
+
+def test_sync_models_seed_is_idempotent(tmp_path: Path) -> None:
+    db_path = tmp_path / "models.db"
+    assert sync_models_seed(db_path=db_path) == (20, 0, 20)
+    assert sync_models_seed(db_path=db_path) == (0, 20, 20)
+    assert count_models(db_path=db_path) == 20
+
+
+def test_list_models_supports_independent_filters(tmp_path: Path) -> None:
+    db_path = tmp_path / "models.db"
+    sync_models_seed(db_path=db_path)
+
+    china_permissive = list_models(
+        db_path=db_path,
+        country="China",
+        license_type="permissive",
+    )
+    names = {m["name"] for m in china_permissive}
+    assert "DeepSeek-R1" in names
+    assert "BGE Small EN v1.5" in names
+
+    free_local = list_models(db_path=db_path, api_pricing_tier="free")
+    assert len(free_local) >= 2
+
+    large_ctx = list_models(db_path=db_path, min_context=100000)
+    assert all((m["context_window"] or 0) >= 100000 for m in large_ctx)
+
+    # Parameterized SQL safely handles quote characters.
+    assert list_models(db_path=db_path, query="' OR '1'='1") == []
+
+
+def test_attach_similar_models_never_includes_self(tmp_path: Path) -> None:
+    db_path = tmp_path / "models.db"
+    sync_models_seed(db_path=db_path)
+    enriched = attach_similar_models(list_models(db_path=db_path), limit=3)
+
+    for m in enriched:
+        sim = m["similar_model_ids"]
+        assert m["model_id"] not in sim
+        assert len(sim) <= 3
+
+
+def test_export_site_includes_models_with_similar_links(tmp_path: Path) -> None:
+    db_path = tmp_path / "site.db"
+    sync_models_seed(db_path=db_path)
+
+    json_path, _ = export_site(db_path=db_path, site_dir=tmp_path / "site", generated_at=T_NOW)
+    payload = json.loads(json_path.read_text(encoding="utf-8"))
+
+    assert payload["stats"]["models_total"] == 20
+    assert payload["stats"]["models_sample_count"] == 20
+    assert len(payload["models"]) == 20
+    assert "similar_model_ids" in payload["models"][0]

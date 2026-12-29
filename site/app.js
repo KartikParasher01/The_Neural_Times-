@@ -2,11 +2,6 @@
   "use strict";
 
   const UPCOMING_DESKS = {
-    models: {
-      phase: "Phase 4",
-      title: "Global AI Model Directory",
-      copy: "Will track exact model versions, independent filters (country, license, capability), separate context/input/output token limits, and historical provider pricing.",
-    },
     industry: {
       phase: "Phase 5",
       title: "Industry Intelligence",
@@ -16,11 +11,6 @@
       phase: "Phase 6 (Permission-Dependent)",
       title: "The Conversation",
       copy: "Planned top-10 community discussion digest subject to approved Reddit API access — or a clearly labelled permitted fallback such as Hacker News.",
-    },
-    benchmarks: {
-      phase: "Phase 7",
-      title: "Benchmark Intelligence",
-      copy: "Will compare exact model versions only within comparable evaluation cohorts, with source links, test settings, units, and honest N/A states.",
     },
   };
 
@@ -359,22 +349,33 @@
 
   function setupNavigation() {
     const tabs = Array.from(document.querySelectorAll(".nav-tab"));
-    const todayView = document.getElementById("desk-today");
-    const researchView = document.getElementById("desk-research");
-    const developersView = document.getElementById("desk-developers");
+    const views = Array.from(document.querySelectorAll(".desk-view"));
     const upcomingView = document.getElementById("desk-upcoming");
     const upcomingPhase = document.getElementById("upcoming-phase");
     const upcomingTitle = document.getElementById("upcoming-title");
     const upcomingCopy = document.getElementById("upcoming-copy");
 
-    function showDesk(desk) {
-      tabs.forEach((t) => t.classList.toggle("is-active", t.dataset.desk === desk));
-      todayView.hidden = desk !== "today";
-      researchView.hidden = desk !== "research";
-      developersView.hidden = desk !== "developers";
-      upcomingView.hidden =
-        desk === "today" || desk === "research" || desk === "developers";
+    function showCustomView(viewId, activeTabDesk) {
+      tabs.forEach((t) => t.classList.toggle("is-active", t.dataset.desk === activeTabDesk));
+      views.forEach((v) => (v.hidden = v.id !== viewId));
+    }
 
+    function showDesk(desk) {
+      const builtViewId = {
+        today: "desk-today",
+        research: "desk-research",
+        developers: "desk-developers",
+        models: "desk-models",
+        benchmarks: "desk-benchmarks",
+      }[desk];
+
+      if (builtViewId) {
+        showCustomView(builtViewId, desk);
+        return;
+      }
+
+      tabs.forEach((t) => t.classList.toggle("is-active", t.dataset.desk === desk));
+      views.forEach((v) => (v.hidden = v !== upcomingView));
       if (UPCOMING_DESKS[desk]) {
         upcomingPhase.textContent = UPCOMING_DESKS[desk].phase;
         upcomingTitle.textContent = UPCOMING_DESKS[desk].title;
@@ -386,6 +387,7 @@
       tab.addEventListener("click", () => showDesk(tab.dataset.desk));
     });
     document.getElementById("back-to-today").addEventListener("click", () => showDesk("today"));
+    return { showDesk, showCustomView };
   }
 
   function init() {
@@ -404,7 +406,10 @@
     renderToday(data.stories || [], data.stats || {});
     setupResearch(data.papers || [], data.stats || {});
     setupDevelopers(data.repos || [], data.stats || {});
-    setupNavigation();
+    const nav = setupNavigation();
+    if (typeof window.initNeuralTimesModels === "function") {
+      window.initNeuralTimesModels(data.models || [], data.stats || {}, nav);
+    }
   }
 
   init();

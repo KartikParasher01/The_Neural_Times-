@@ -642,13 +642,13 @@ Estimated part-time sequence. Milestones are quality gates, not deadlines. Compl
 
 ### Phase 3 — GitHub Developer Discovery (Week 4)
 
-- [ ] Confirm GitHub API rate limits and create optional least-privilege auth only if needed.
-- [ ] Build category-based repository search and metadata collection.
-- [ ] Persist candidate snapshots with timestamps and stable repository IDs.
+- [x] Confirm GitHub API rate limits and create optional least-privilege auth only if needed.
+- [x] Build category-based repository search and metadata collection.
+- [x] Persist candidate snapshots with timestamps and stable repository IDs.
 - [ ] Fetch allowed READMEs for selected repos and cache by content hash.
 - [ ] Derive original use-case summaries; record source/README link.
-- [ ] Implement deterministic ranking with cold-start vs growth signals; filter archives/spam.
-- [ ] Add test fixtures and daily ranking export (up to 20).
+- [x] Implement deterministic ranking with cold-start vs growth signals; filter archives/spam.
+- [x] Add test fixtures and daily ranking export (up to 20).
 - [ ] Accumulate snapshots to validate day-over-day star growth.
 
 **Exit:** Reliable daily repo list with 20 eligible projects when available, observed stars/forks, meaningful README-derived summaries, transparent rank and source links; an unchanged README is not reprocessed.

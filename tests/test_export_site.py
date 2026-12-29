@@ -8,8 +8,8 @@ from pathlib import Path
 
 from src.export_site import export_site
 from src.news.rss_collector import make_article_id
-from src.schemas import ResearchPaper, SourceDocument
-from src.storage import save_documents, save_papers
+from src.schemas import GitHubRepository, RepositorySnapshot, ResearchPaper, SourceDocument
+from src.storage import save_documents, save_papers, save_repositories
 
 T_NOW = datetime(2026, 12, 28, 12, 0, 0, tzinfo=timezone.utc)
 
@@ -77,6 +77,35 @@ def test_export_site_excludes_search_rows_by_default_and_escapes_script_close(
         db_path=db_path,
     )
 
+    save_repositories(
+        [
+            GitHubRepository(
+                repo_id=42,
+                full_name="org/cool-llm",
+                owner="org",
+                description="Helpful LLM framework",
+                repo_url="https://github.com/org/cool-llm",
+                language="Python",
+                topics=["llm"],
+                license_spdx="MIT",
+                pushed_at=T_NOW,
+                fetched_at=T_NOW,
+                category="llm",
+            )
+        ],
+        [
+            RepositorySnapshot(
+                repo_id=42,
+                snapshot_date="2026-12-28",
+                observed_at=T_NOW,
+                stars=1200,
+                forks=150,
+                open_issues=12,
+            )
+        ],
+        db_path=db_path,
+    )
+
     json_path, js_path = export_site(db_path=db_path, site_dir=tmp_path / "site", generated_at=T_NOW)
     payload = json.loads(json_path.read_text(encoding="utf-8"))
 
@@ -86,6 +115,11 @@ def test_export_site_excludes_search_rows_by_default_and_escapes_script_close(
     assert payload["stories"][1]["published_ist"] == "Unknown publication date"
     assert payload["stats"]["papers_total"] == 1
     assert payload["stats"]["papers_foundational"] == 1
+    assert payload["stats"]["repos_total"] == 1
+    assert payload["stats"]["repos_displayed"] == 1
+    assert payload["repos"][0]["full_name"] == "org/cool-llm"
+    assert payload["repos"][0]["ranking_mode"] == "cold_start"
+    assert payload["repos"][0]["star_growth"] is None
 
     js_text = js_path.read_text(encoding="utf-8")
     assert js_text.startswith("window.NEURAL_TIMES_DATA = ")

@@ -15,13 +15,21 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from src.developers.github_client import rank_repositories
 from src.news.edition_preview import IST, format_ist, trim_excerpt
-from src.storage import DEFAULT_DB_PATH, init_db, search_papers
+from src.storage import (
+    DEFAULT_DB_PATH,
+    count_repositories,
+    init_db,
+    list_repositories_with_snapshots,
+    search_papers,
+)
 
 DEFAULT_SITE_DIR = Path("site")
 DEFAULT_STORY_LIMIT = 20
 DEFAULT_PER_SOURCE = 4
 DEFAULT_PAPER_LIMIT = 100
+DEFAULT_REPO_LIMIT = 20
 
 
 def select_site_stories(
@@ -145,6 +153,14 @@ def build_site_payload(
 
     foundational_count = sum(1 for p in papers if p["is_foundational"])
 
+    repos_total = count_repositories(db_path=db_path)
+    repos = rank_repositories(
+        list_repositories_with_snapshots(db_path=db_path),
+        reference_time=run_time,
+        limit=DEFAULT_REPO_LIMIT,
+    )
+    ranking_mode = repos[0]["ranking_mode"] if repos else "cold_start"
+
     return {
         "edition": {
             "generated_at_utc": run_time.isoformat(),
@@ -158,9 +174,13 @@ def build_site_payload(
             "stories_displayed": len(stories),
             "papers_total": len(papers),
             "papers_foundational": foundational_count,
+            "repos_total": repos_total,
+            "repos_displayed": len(repos),
+            "repos_ranking_mode": ranking_mode,
         },
         "stories": stories,
         "papers": papers,
+        "repos": repos,
     }
 
 

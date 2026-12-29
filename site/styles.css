@@ -559,6 +559,85 @@ summary:focus-visible {
   color: var(--accent);
 }
 
+.developers-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.repo-card {
+  background: var(--paper-card);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--rule-strong);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.repo-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.repo-rank {
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.repo-score {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.repo-card h3 {
+  font-family: var(--serif);
+  font-size: 1.16rem;
+  line-height: 1.24;
+  margin: 0;
+  word-break: break-word;
+}
+
+.repo-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #342f2a;
+}
+
+.repo-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+}
+
+.repo-metrics strong {
+  color: var(--ink);
+}
+
+.badge-growth {
+  background: #e6f0e8;
+  border-color: #2f6b3d;
+  color: #23532e;
+}
+
+.badge-cold {
+  background: #efeae0;
+  border-color: var(--rule);
+  color: var(--muted);
+}
+
 /* Upcoming desks */
 .upcoming-panel {
   max-width: 680px;
@@ -623,6 +702,7 @@ summary:focus-visible {
   .today-grid,
   .secondary-grid,
   .research-list,
+  .developers-list,
   .stats-strip {
     grid-template-columns: 1fr;
   }

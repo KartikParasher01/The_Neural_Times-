@@ -2,11 +2,6 @@
   "use strict";
 
   const UPCOMING_DESKS = {
-    developers: {
-      phase: "Phase 3 — Next Up",
-      title: "Developers Desk (GitHub Discovery)",
-      copy: "Will display a reproducible daily ranking of up to 20 AI repositories using real GitHub REST API snapshots, star growth history, and README summaries.",
-    },
     models: {
       phase: "Phase 4",
       title: "Global AI Model Directory",
@@ -121,9 +116,9 @@
 
     const statItems = [
       [stats.news_documents_total.toLocaleString(), "RSS Articles Stored"],
-      [stats.news_sources_active, "Active News Feeds"],
       [stats.papers_total, "Research Papers"],
       [stats.papers_foundational, "Foundational Papers"],
+      [stats.repos_total || 0, "GitHub Repos Tracked"],
     ];
     statItems.forEach(([value, label]) => {
       const box = el("div", "stat-box");
@@ -243,10 +238,130 @@
     draw();
   }
 
+  function setupDevelopers(repos, stats) {
+    const statsEl = document.getElementById("developers-stats");
+    const introEl = document.getElementById("developers-intro");
+    statsEl.textContent = "";
+
+    const mode = stats.repos_ranking_mode || "cold_start";
+    if (mode === "cold_start") {
+      introEl.textContent =
+        "Cold-start ranking (Day 1 snapshots only — no star-growth delta claimed yet). " +
+        "Scores combine activity recency (40%), AI relevance (35%), and popularity (25%).";
+    } else {
+      introEl.textContent =
+        "Growth ranking computed from real multi-day GitHub snapshots: " +
+        "star growth (40%), AI relevance (25%), recency (20%), and popularity (15%).";
+    }
+
+    [
+      [stats.repos_total || 0, "Tracked Repos"],
+      [stats.repos_displayed || 0, "Ranked Shown"],
+    ].forEach(([val, lbl]) => {
+      const wrap = el("div");
+      wrap.appendChild(el("strong", "", val));
+      wrap.appendChild(el("span", "", lbl));
+      statsEl.appendChild(wrap);
+    });
+
+    const searchInput = document.getElementById("developers-search");
+    const filterButtons = Array.from(document.querySelectorAll("#developers-filters .pill"));
+    const countEl = document.getElementById("developers-count");
+    const listEl = document.getElementById("developers-list");
+
+    let activeFilter = "all";
+
+    function draw() {
+      const query = searchInput.value.trim().toLowerCase();
+      const filtered = repos.filter((repo) => {
+        if (activeFilter !== "all" && repo.category !== activeFilter) return false;
+        if (!query) return true;
+        const haystack = [
+          repo.full_name,
+          repo.description || "",
+          repo.language || "",
+          repo.category || "",
+          (repo.topics || []).join(" "),
+        ]
+          .join(" ")
+          .toLowerCase();
+        return haystack.includes(query);
+      });
+
+      countEl.textContent = `Showing ${filtered.length} of ${repos.length} ranked repositories`;
+      listEl.textContent = "";
+
+      if (!filtered.length) {
+        listEl.appendChild(el("p", "empty-state", "No repositories match that filter."));
+        return;
+      }
+
+      filtered.forEach((repo) => {
+        const card = el("article", "repo-card");
+
+        const top = el("div", "repo-top");
+        top.appendChild(el("span", "repo-rank", `#${repo.rank}`));
+        top.appendChild(el("span", "repo-score", `Score ${Number(repo.score).toFixed(1)}`));
+        card.appendChild(top);
+
+        const badges = el("div", "paper-badges");
+        if (repo.category) badges.appendChild(el("span", "badge", repo.category));
+        if (repo.language) badges.appendChild(el("span", "badge", repo.language));
+        badges.appendChild(
+          el("span", "badge", repo.license_spdx || "License N/A")
+        );
+        if (repo.star_growth !== null && repo.star_growth !== undefined) {
+          badges.appendChild(
+            el("span", "badge badge-growth", `+${repo.star_growth.toLocaleString()} stars`)
+          );
+        } else {
+          badges.appendChild(el("span", "badge badge-cold", "cold-start"));
+        }
+        card.appendChild(badges);
+
+        const h3 = el("h3");
+        h3.appendChild(link(repo.full_name, repo.repo_url));
+        card.appendChild(h3);
+        card.appendChild(
+          el("p", "repo-desc", repo.description || "No repository description provided.")
+        );
+
+        const metrics = el("div", "repo-metrics");
+        const starsSpan = el("span");
+        starsSpan.appendChild(el("strong", "", Number(repo.stars).toLocaleString()));
+        starsSpan.appendChild(document.createTextNode(" stars"));
+        metrics.appendChild(starsSpan);
+
+        const forksSpan = el("span");
+        forksSpan.appendChild(el("strong", "", Number(repo.forks).toLocaleString()));
+        forksSpan.appendChild(document.createTextNode(" forks"));
+        metrics.appendChild(forksSpan);
+
+        metrics.appendChild(el("span", "", `Snapshot ${repo.snapshot_date}`));
+        metrics.appendChild(link("GitHub \u2197", repo.repo_url));
+        card.appendChild(metrics);
+
+        listEl.appendChild(card);
+      });
+    }
+
+    searchInput.addEventListener("input", draw);
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.filter;
+        filterButtons.forEach((b) => b.classList.toggle("is-active", b === btn));
+        draw();
+      });
+    });
+
+    draw();
+  }
+
   function setupNavigation() {
     const tabs = Array.from(document.querySelectorAll(".nav-tab"));
     const todayView = document.getElementById("desk-today");
     const researchView = document.getElementById("desk-research");
+    const developersView = document.getElementById("desk-developers");
     const upcomingView = document.getElementById("desk-upcoming");
     const upcomingPhase = document.getElementById("upcoming-phase");
     const upcomingTitle = document.getElementById("upcoming-title");
@@ -256,7 +371,9 @@
       tabs.forEach((t) => t.classList.toggle("is-active", t.dataset.desk === desk));
       todayView.hidden = desk !== "today";
       researchView.hidden = desk !== "research";
-      upcomingView.hidden = desk === "today" || desk === "research";
+      developersView.hidden = desk !== "developers";
+      upcomingView.hidden =
+        desk === "today" || desk === "research" || desk === "developers";
 
       if (UPCOMING_DESKS[desk]) {
         upcomingPhase.textContent = UPCOMING_DESKS[desk].phase;
@@ -286,6 +403,7 @@
     renderTicker(data.stories || []);
     renderToday(data.stories || [], data.stats || {});
     setupResearch(data.papers || [], data.stats || {});
+    setupDevelopers(data.repos || [], data.stats || {});
     setupNavigation();
   }
 

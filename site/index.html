@@ -21,7 +21,7 @@
       <nav class="desk-nav" aria-label="Newspaper desks">
         <button class="nav-tab is-active" type="button" data-desk="today">Today</button>
         <button class="nav-tab" type="button" data-desk="research">Research</button>
-        <button class="nav-tab is-upcoming" type="button" data-desk="developers" data-phase="Phase 3">Developers</button>
+        <button class="nav-tab" type="button" data-desk="developers">Developers</button>
         <button class="nav-tab is-upcoming" type="button" data-desk="models" data-phase="Phase 4">Models</button>
         <button class="nav-tab is-upcoming" type="button" data-desk="industry" data-phase="Phase 5">Industry</button>
         <button class="nav-tab is-upcoming" type="button" data-desk="conversation" data-phase="Phase 6">Conversation</button>
@@ -95,6 +95,41 @@
 
       <p id="research-count" class="result-count"></p>
       <div id="research-list" class="research-list"></div>
+    </main>
+
+    <main id="desk-developers" class="desk-view" hidden>
+      <section class="research-header">
+        <div>
+          <p class="eyebrow">GitHub Discovery</p>
+          <h2 class="desk-title">Developers Desk</h2>
+          <p id="developers-intro" class="desk-intro">
+            Deterministic top-20 ranking of active AI repositories built from real
+            GitHub REST API snapshots stored in SQLite.
+          </p>
+        </div>
+        <div id="developers-stats" class="research-stats"></div>
+      </section>
+
+      <section class="research-controls" aria-label="Filter repositories">
+        <input
+          id="developers-search"
+          class="search-input"
+          type="search"
+          placeholder="Search repo name, description, language, or topic..."
+          aria-label="Search GitHub repositories"
+        />
+        <div id="developers-filters" class="filter-pills" role="group" aria-label="Repository category filters">
+          <button class="pill is-active" type="button" data-filter="all">All</button>
+          <button class="pill" type="button" data-filter="llm">llm</button>
+          <button class="pill" type="button" data-filter="rag">rag</button>
+          <button class="pill" type="button" data-filter="agents">agents</button>
+          <button class="pill" type="button" data-filter="mcp">mcp</button>
+          <button class="pill" type="button" data-filter="vector-db">vector-db</button>
+        </div>
+      </section>
+
+      <p id="developers-count" class="result-count"></p>
+      <div id="developers-list" class="developers-list"></div>
     </main>
 
     <main id="desk-upcoming" class="desk-view" hidden>

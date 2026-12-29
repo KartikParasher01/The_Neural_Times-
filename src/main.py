@@ -8,6 +8,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+from src.news.image_extractor import backfill_article_images
 from src.news.rss_collector import collect_all, load_sources, write_jsonl
 from src.storage import DEFAULT_DB_PATH, record_pipeline_run, save_documents
 
@@ -60,6 +61,14 @@ def run_pipeline(
     failed = len(results) - succeeded
 
     inserted_new, already_seen = save_documents(documents, db_path=db_path)
+
+    # Best-effort automatic image enrichment; never interrupts news ingestion.
+    image_counts = {"processed": 0, "extracted": 0, "fallback": 0, "failed": 0}
+    try:
+        image_counts = backfill_article_images(db_path=db_path, limit=25, verify=True)
+    except Exception as exc:
+        logger.error("event=image_enrichment_failed error=%r", type(exc).__name__)
+
     run_id = record_pipeline_run(
         started_at=run_time,
         sources_ok=succeeded,
@@ -75,7 +84,8 @@ def run_pipeline(
 
     logger.info(
         "event=run_complete run_id=%d sources_ok=%d sources_failed=%d valid=%d "
-        "inserted_new=%d already_seen=%d invalid=%d duplicates=%d output=%s db=%s",
+        "inserted_new=%d already_seen=%d invalid=%d duplicates=%d "
+        "images_extracted=%d images_fallback=%d output=%s db=%s",
         run_id,
         succeeded,
         failed,
@@ -84,6 +94,8 @@ def run_pipeline(
         already_seen,
         total_invalid,
         total_duplicates,
+        image_counts.get("extracted", 0),
+        image_counts.get("fallback", 0),
         output_path.as_posix(),
         db_path.as_posix(),
     )

@@ -47,6 +47,12 @@ class SourceDocument(BaseModel):
     fetched_at: datetime
     author: str | None = None
     external_id: str | None = None
+    image_url: str | None = None
+    image_alt: str | None = None
+    image_source: str | None = None
+    image_credit: str | None = None
+    image_license: str | None = None
+    image_extraction_status: Literal["pending", "extracted", "fallback", "failed"] = "pending"
 
     @field_validator("article_id", "title", "source_name", "source_type")
     @classmethod
@@ -56,7 +62,17 @@ class SourceDocument(BaseModel):
             raise ValueError("field must not be empty")
         return cleaned
 
-    @field_validator("summary", "author", "external_id", mode="before")
+    @field_validator(
+        "summary",
+        "author",
+        "external_id",
+        "image_url",
+        "image_alt",
+        "image_source",
+        "image_credit",
+        "image_license",
+        mode="before",
+    )
     @classmethod
     def blank_to_none(cls, value: str | None) -> str | None:
         if value is None:

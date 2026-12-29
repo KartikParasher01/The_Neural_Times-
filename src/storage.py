@@ -32,7 +32,26 @@ CREATE TABLE IF NOT EXISTS source_documents (
     fetched_at TEXT NOT NULL,
     last_seen_at TEXT NOT NULL,
     author TEXT,
-    external_id TEXT
+    external_id TEXT,
+    image_url TEXT,
+    image_alt TEXT,
+    image_source TEXT,
+    image_credit TEXT,
+    image_license TEXT,
+    image_extraction_status TEXT NOT NULL DEFAULT 'pending'
+);
+
+CREATE TABLE IF NOT EXISTS image_cache (
+    article_id TEXT PRIMARY KEY,
+    article_url TEXT NOT NULL,
+    image_url TEXT,
+    image_alt TEXT,
+    image_source TEXT,
+    image_credit TEXT,
+    image_license TEXT,
+    status TEXT NOT NULL,
+    detail TEXT,
+    checked_at TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS pipeline_runs (
@@ -132,11 +151,35 @@ def _connect(db_path: Path) -> sqlite3.Connection:
     return sqlite3.connect(db_path)
 
 
+_SOURCE_IMAGE_COLUMNS = (
+    ("image_url", "TEXT"),
+    ("image_alt", "TEXT"),
+    ("image_source", "TEXT"),
+    ("image_credit", "TEXT"),
+    ("image_license", "TEXT"),
+    ("image_extraction_status", "TEXT NOT NULL DEFAULT 'pending'"),
+)
+
+
+def _migrate_source_documents(conn: sqlite3.Connection) -> None:
+    """Safely add image extraction columns to existing source_documents tables."""
+    existing = {
+        row[1]
+        for row in conn.execute("PRAGMA table_info(source_documents)").fetchall()
+    }
+    for col_name, col_type in _SOURCE_IMAGE_COLUMNS:
+        if col_name not in existing:
+            conn.execute(
+                f"ALTER TABLE source_documents ADD COLUMN {col_name} {col_type}"
+            )
+
+
 def init_db(db_path: Path = DEFAULT_DB_PATH) -> None:
-    """Create database tables if they do not already exist."""
+    """Create database tables if they do not already exist and migrate columns."""
     with closing(_connect(db_path)) as conn:
         with conn:
             conn.executescript(SCHEMA_SQL)
+            _migrate_source_documents(conn)
 
 
 def save_documents(
@@ -164,7 +207,7 @@ def save_documents(
                 fetched_iso = doc.fetched_at.astimezone(timezone.utc).isoformat()
 
                 exists = conn.execute(
-                    "SELECT 1 FROM source_documents WHERE article_id = ?",
+                    "SELECT image_url, image_extraction_status FROM source_documents WHERE article_id = ?",
                     (doc.article_id,),
                 ).fetchone()
 
@@ -174,8 +217,10 @@ def save_documents(
                         INSERT INTO source_documents (
                             article_id, title, summary, source_name, source_type,
                             source_url, canonical_url, published_at, fetched_at,
-                            last_seen_at, author, external_id
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            last_seen_at, author, external_id,
+                            image_url, image_alt, image_source, image_credit,
+                            image_license, image_extraction_status
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """,
                         (
                             doc.article_id,
@@ -190,14 +235,50 @@ def save_documents(
                             fetched_iso,
                             doc.author,
                             doc.external_id,
+                            doc.image_url,
+                            doc.image_alt,
+                            doc.image_source,
+                            doc.image_credit,
+                            doc.image_license,
+                            doc.image_extraction_status,
                         ),
                     )
                     inserted_new += 1
                 else:
-                    conn.execute(
-                        "UPDATE source_documents SET last_seen_at = ? WHERE article_id = ?",
-                        (fetched_iso, doc.article_id),
-                    )
+                    existing_img_url, existing_status = exists
+                    if (
+                        not existing_img_url
+                        and existing_status in {None, "", "pending"}
+                        and doc.image_url
+                    ):
+                        conn.execute(
+                            """
+                            UPDATE source_documents SET
+                                last_seen_at = ?,
+                                image_url = ?,
+                                image_alt = ?,
+                                image_source = ?,
+                                image_credit = ?,
+                                image_license = ?,
+                                image_extraction_status = ?
+                            WHERE article_id = ?
+                            """,
+                            (
+                                fetched_iso,
+                                doc.image_url,
+                                doc.image_alt,
+                                doc.image_source,
+                                doc.image_credit,
+                                doc.image_license,
+                                doc.image_extraction_status,
+                                doc.article_id,
+                            ),
+                        )
+                    else:
+                        conn.execute(
+                            "UPDATE source_documents SET last_seen_at = ? WHERE article_id = ?",
+                            (fetched_iso, doc.article_id),
+                        )
                     already_seen += 1
 
     return inserted_new, already_seen
@@ -805,3 +886,140 @@ def count_models(db_path: Path = DEFAULT_DB_PATH) -> int:
     with closing(_connect(db_path)) as conn:
         row = conn.execute("SELECT COUNT(*) FROM model_versions").fetchone()
         return int(row[0])
+
+
+def get_cached_image(
+    article_id: str,
+    db_path: Path = DEFAULT_DB_PATH,
+) -> dict[str, Any] | None:
+    """Fetch a cached image extraction entry by article_id."""
+    init_db(db_path)
+    with closing(_connect(db_path)) as conn:
+        conn.row_factory = sqlite3.Row
+        row = conn.execute(
+            "SELECT * FROM image_cache WHERE article_id = ?",
+            (article_id,),
+        ).fetchone()
+        return dict(row) if row is not None else None
+
+
+def save_image_cache(
+    *,
+    article_id: str,
+    article_url: str,
+    candidate: Any,
+    detail: str | None = None,
+    db_path: Path = DEFAULT_DB_PATH,
+    checked_at: datetime | None = None,
+) -> None:
+    """Upsert an image extraction result into image_cache."""
+    init_db(db_path)
+    checked_iso = (checked_at or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat()
+    with closing(_connect(db_path)) as conn:
+        with conn:
+            conn.execute(
+                """
+                INSERT INTO image_cache (
+                    article_id, article_url, image_url, image_alt, image_source,
+                    image_credit, image_license, status, detail, checked_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(article_id) DO UPDATE SET
+                    article_url = excluded.article_url,
+                    image_url = excluded.image_url,
+                    image_alt = excluded.image_alt,
+                    image_source = excluded.image_source,
+                    image_credit = excluded.image_credit,
+                    image_license = excluded.image_license,
+                    status = excluded.status,
+                    detail = excluded.detail,
+                    checked_at = excluded.checked_at
+                """,
+                (
+                    article_id,
+                    article_url,
+                    candidate.image_url,
+                    candidate.image_alt,
+                    candidate.image_source,
+                    candidate.image_credit,
+                    candidate.image_license,
+                    candidate.image_extraction_status,
+                    detail,
+                    checked_iso,
+                ),
+            )
+
+
+def update_document_image(
+    *,
+    article_id: str,
+    image_url: str | None,
+    image_alt: str | None,
+    image_source: str | None,
+    image_credit: str | None,
+    image_license: str | None,
+    image_extraction_status: str,
+    db_path: Path = DEFAULT_DB_PATH,
+) -> None:
+    """Update the 6 image metadata columns on an existing source_documents row."""
+    init_db(db_path)
+    with closing(_connect(db_path)) as conn:
+        with conn:
+            conn.execute(
+                """
+                UPDATE source_documents SET
+                    image_url = ?,
+                    image_alt = ?,
+                    image_source = ?,
+                    image_credit = ?,
+                    image_license = ?,
+                    image_extraction_status = ?
+                WHERE article_id = ?
+                """,
+                (
+                    image_url,
+                    image_alt,
+                    image_source,
+                    image_credit,
+                    image_license,
+                    image_extraction_status,
+                    article_id,
+                ),
+            )
+
+
+def list_articles_needing_images(
+    *,
+    db_path: Path = DEFAULT_DB_PATH,
+    limit: int = 25,
+    include_resolved: bool = False,
+) -> list[dict[str, Any]]:
+    """Return newest RSS/news articles needing image extraction or verification."""
+    init_db(db_path)
+    where_sql = (
+        "WHERE source_type != 'search'"
+        if include_resolved
+        else (
+            "WHERE source_type != 'search' AND "
+            "(image_extraction_status IS NULL OR image_extraction_status IN ('pending', 'failed') "
+            "OR image_url IS NULL)"
+        )
+    )
+    with closing(_connect(db_path)) as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            f"""
+            SELECT
+                article_id, title, source_name, source_url,
+                image_url, image_alt, image_source, image_credit,
+                image_license, image_extraction_status
+            FROM source_documents
+            {where_sql}
+            ORDER BY
+                CASE WHEN published_at IS NULL THEN 1 ELSE 0 END ASC,
+                published_at DESC,
+                fetched_at DESC
+            LIMIT ?
+            """,
+            (limit,),
+        ).fetchall()
+    return [dict(row) for row in rows]

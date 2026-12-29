@@ -78,6 +78,37 @@
     }
 
     const [lead, ...rest] = stories;
+    const buildStoryFigure = (story, figClass) => {
+      const url = story.image_url || "assets/fallbacks/default.svg";
+      const isSafeLocal = url.startsWith("assets/");
+      const safeSrc = isSafeLocal ? url : safeHttpUrl(url) || "assets/fallbacks/default.svg";
+      const figure = el("figure", figClass);
+      const img = document.createElement("img");
+      img.src = safeSrc;
+      img.alt = story.image_alt || story.title;
+      img.loading = figClass.includes("lead") ? "eager" : "lazy";
+      img.decoding = "async";
+      img.addEventListener("error", () => {
+        if (img.dataset.fallbackApplied) return;
+        img.dataset.fallbackApplied = "1";
+        img.src = "assets/fallbacks/default.svg";
+      });
+      figure.appendChild(img);
+      const creditText = story.image_credit || story.source_name;
+      if (creditText) {
+        const cap = el(
+          "figcaption",
+          "story-figure-caption",
+          story.image_extraction_status === "fallback"
+            ? `Illustration: ${creditText}`
+            : `Image: ${creditText}`
+        );
+        figure.appendChild(cap);
+      }
+      return figure;
+    };
+
+    leadEl.appendChild(buildStoryFigure(lead, "story-figure story-figure-lead"));
     leadEl.appendChild(buildMetaLine(lead.source_name, lead.published_ist));
     const leadH2 = el("h2");
     leadH2.appendChild(link(lead.title, lead.source_url));
@@ -87,6 +118,7 @@
 
     rest.slice(0, 4).forEach((story) => {
       const card = el("article", "story-card");
+      card.appendChild(buildStoryFigure(story, "story-figure story-figure-card"));
       card.appendChild(buildMetaLine(story.source_name, story.published_ist));
       const h3 = el("h3");
       h3.appendChild(link(story.title, story.source_url));

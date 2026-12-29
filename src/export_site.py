@@ -72,7 +72,13 @@ def select_site_stories(
                 source_type,
                 source_url,
                 published_at,
-                fetched_at
+                fetched_at,
+                image_url,
+                image_alt,
+                image_source,
+                image_credit,
+                image_license,
+                image_extraction_status
             FROM source_documents
             {where_sql}
             ORDER BY
@@ -102,6 +108,12 @@ def select_site_stories(
                 "published_at": row["published_at"],
                 "published_ist": format_ist(row["published_at"]),
                 "fetched_at": row["fetched_at"],
+                "image_url": row["image_url"] or "assets/fallbacks/default.svg",
+                "image_alt": row["image_alt"] or row["title"],
+                "image_source": row["image_source"] or "fallback_default",
+                "image_credit": row["image_credit"] or "The Neural Times",
+                "image_license": row["image_license"] or "Original local SVG (The Neural Times — CC0)",
+                "image_extraction_status": row["image_extraction_status"] or "fallback",
             }
         )
         if len(selected) >= limit:

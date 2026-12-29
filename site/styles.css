@@ -211,6 +211,38 @@ summary:focus-visible {
   border-bottom: 2px solid var(--rule-strong);
 }
 
+.story-figure {
+  margin: 0 0 12px;
+  border: 1px solid var(--rule);
+  background: var(--paper-card);
+  overflow: hidden;
+}
+
+.story-figure img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  background: #efe8da;
+}
+
+.story-figure-lead img {
+  aspect-ratio: 16 / 9;
+  max-height: 410px;
+}
+
+.story-figure-card img {
+  aspect-ratio: 16 / 10;
+}
+
+.story-figure-caption {
+  padding: 5px 10px;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  background: var(--paper-card);
+  border-top: 1px solid var(--rule);
+}
+
 .story-meta {
   display: flex;
   flex-wrap: wrap;

@@ -21,6 +21,7 @@ import feedparser
 import requests
 from pydantic import ValidationError
 
+from src.news.image_extractor import extract_rss_image
 from src.schemas import SourceConfig, SourceDocument
 
 logger = logging.getLogger(__name__)
@@ -293,6 +294,12 @@ def parse_feed_entries(
         author = entry.get("author") if isinstance(entry.get("author"), str) else None
         external_id = entry.get("id") if isinstance(entry.get("id"), str) else None
         published_at = parse_published_at(entry)
+        rss_image = extract_rss_image(
+            entry,
+            article_url=raw_link.strip(),
+            source_name=source.source_name,
+            title=title,
+        )
 
         try:
             doc = SourceDocument(
@@ -307,6 +314,12 @@ def parse_feed_entries(
                 fetched_at=fetched_utc,
                 author=author,
                 external_id=external_id,
+                image_url=rss_image.image_url if rss_image else None,
+                image_alt=rss_image.image_alt if rss_image else None,
+                image_source=rss_image.image_source if rss_image else None,
+                image_credit=rss_image.image_credit if rss_image else None,
+                image_license=rss_image.image_license if rss_image else None,
+                image_extraction_status="pending",
             )
         except ValidationError as exc:
             result.skipped_invalid += 1

@@ -6,8 +6,13 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+from unittest.mock import patch
+
+import requests
+
 from src.export_site import export_site
 from src.models.catalog import attach_similar_models, load_models_seed, sync_models_seed
+from src.models.hf_client import apply_hf_metadata, enrich_models_from_hf, extract_hf_license
 from src.storage import count_models, list_models
 
 T_NOW = datetime(2026, 12, 29, 12, 0, 0, tzinfo=timezone.utc)
@@ -91,3 +96,76 @@ def test_export_site_includes_models_with_similar_links(tmp_path: Path) -> None:
     assert payload["stats"]["models_sample_count"] == 20
     assert len(payload["models"]) == 20
     assert "similar_model_ids" in payload["models"][0]
+
+
+def test_extract_hf_license_maps_permissive_and_restrictive() -> None:
+    assert extract_hf_license({"cardData": {"license": "mit"}}) == ("mit", "permissive")
+    assert extract_hf_license({"tags": ["license:apache-2.0"]}) == ("apache-2.0", "permissive")
+    assert extract_hf_license({"cardData": {"license": "llama3.1"}}) == ("llama3.1", "restrictive")
+    assert extract_hf_license({"tags": []}) == (None, "unknown")
+
+
+def test_apply_hf_metadata_updates_sha_license_and_is_idempotent(tmp_path: Path) -> None:
+    db_path = tmp_path / "hf.db"
+    sync_models_seed(db_path=db_path)
+    target = next(m for m in list_models(db_path=db_path) if m["model_id"] == "deepseek-r1-open")
+
+    fake_hf = {
+        "sha": "abcdef1234567890",
+        "lastModified": "2025-05-28T10:00:00.000Z",
+        "cardData": {"license": "mit"},
+        "pipeline_tag": "text-generation",
+        "downloads": 123456,
+        "likes": 9876,
+    }
+    once = apply_hf_metadata(
+        target,
+        fake_hf,
+        repo_id="deepseek-ai/DeepSeek-R1",
+        verified_date="2026-12-29",
+    )
+    assert once.version == "deepseek-ai/DeepSeek-R1 (abcdef1)"
+    assert once.license_name == "mit"
+    assert once.license_type == "permissive"
+    assert once.data_status == "partial"
+    assert once.last_verified == "2026-12-29"
+    assert str(once.source_url) == "https://huggingface.co/api/models/deepseek-ai/DeepSeek-R1"
+
+    # Re-applying the exact same SHA does not duplicate release_history rows.
+    twice = apply_hf_metadata(
+        once.model_dump(mode="json"),
+        fake_hf,
+        repo_id="deepseek-ai/DeepSeek-R1",
+        verified_date="2026-12-29",
+    )
+    assert len(twice.release_history) == len(once.release_history)
+
+
+def test_enrich_models_from_hf_isolates_failures(tmp_path: Path) -> None:
+    db_path = tmp_path / "hf_iso.db"
+    sync_models_seed(db_path=db_path)
+
+    def fake_fetch(repo_id: str, timeout: int = 15):
+        if "DeepSeek" in repo_id:
+            raise requests.HTTPError("429 Too Many Requests")
+        return {
+            "sha": "1234567890abcdef",
+            "cardData": {"license": "apache-2.0"},
+            "downloads": 5000,
+            "likes": 250,
+        }
+
+    with patch("src.models.hf_client.fetch_hf_model", side_effect=fake_fetch):
+        updated, failed = enrich_models_from_hf(
+            db_path=db_path,
+            mappings={
+                "deepseek-r1-open": "deepseek-ai/DeepSeek-R1",
+                "baai-bge-small-en": "BAAI/bge-small-en-v1.5",
+            },
+            verified_date="2026-12-29",
+        )
+
+    assert updated == 1
+    assert failed == 1
+    bge = next(m for m in list_models(db_path=db_path) if m["model_id"] == "baai-bge-small-en")
+    assert bge["data_status"] == "partial"

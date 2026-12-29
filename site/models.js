@@ -322,7 +322,19 @@
       card.appendChild(header);
 
       const badges = el("div", "paper-badges");
-      badges.appendChild(el("span", "badge badge-sample", m.data_status === "sample" ? "Sample" : m.data_status));
+      const statusClass =
+        m.data_status === "verified"
+          ? "badge-verified"
+          : m.data_status === "partial"
+            ? "badge-partial"
+            : "badge-sample";
+      const statusLabel =
+        m.data_status === "partial"
+          ? "HF Verified (partial)"
+          : m.data_status === "sample"
+            ? "Sample"
+            : m.data_status;
+      badges.appendChild(el("span", `badge ${statusClass}`, statusLabel));
       badges.appendChild(el("span", "badge", formatAccessLabel(m.access_type)));
       badges.appendChild(el("span", "badge", m.license_name));
       card.appendChild(badges);

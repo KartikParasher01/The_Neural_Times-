@@ -763,6 +763,18 @@ summary:focus-visible {
   color: #92400e;
 }
 
+.badge-partial {
+  background: #e6edf5;
+  border-color: #2b5b84;
+  color: #1e4363;
+}
+
+.badge-verified {
+  background: #e6f0e8;
+  border-color: #2f6b3d;
+  color: #23532e;
+}
+
 .model-desc {
   margin: 0;
   font-size: 0.88rem;

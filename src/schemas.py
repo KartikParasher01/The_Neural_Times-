@@ -53,6 +53,9 @@ class SourceDocument(BaseModel):
     image_credit: str | None = None
     image_license: str | None = None
     image_extraction_status: Literal["pending", "extracted", "fallback", "failed"] = "pending"
+    image_usage_eligibility: Literal[
+        "pending", "eligible_editorial_link", "fallback_cc0", "ineligible"
+    ] = "pending"
 
     @field_validator("article_id", "title", "source_name", "source_type")
     @classmethod

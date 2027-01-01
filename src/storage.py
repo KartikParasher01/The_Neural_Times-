@@ -38,7 +38,8 @@ CREATE TABLE IF NOT EXISTS source_documents (
     image_source TEXT,
     image_credit TEXT,
     image_license TEXT,
-    image_extraction_status TEXT NOT NULL DEFAULT 'pending'
+    image_extraction_status TEXT NOT NULL DEFAULT 'pending',
+    image_usage_eligibility TEXT NOT NULL DEFAULT 'pending'
 );
 
 CREATE TABLE IF NOT EXISTS image_cache (
@@ -49,9 +50,26 @@ CREATE TABLE IF NOT EXISTS image_cache (
     image_source TEXT,
     image_credit TEXT,
     image_license TEXT,
+    image_usage_eligibility TEXT NOT NULL DEFAULT 'pending',
     status TEXT NOT NULL,
     detail TEXT,
     checked_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS source_health (
+    source_name TEXT PRIMARY KEY,
+    source_url TEXT NOT NULL,
+    last_attempt_at TEXT,
+    last_success_at TEXT,
+    last_status TEXT NOT NULL DEFAULT 'unknown',
+    consecutive_failures INTEGER NOT NULL DEFAULT 0,
+    last_error TEXT,
+    last_fetched_count INTEGER NOT NULL DEFAULT 0,
+    last_new_count INTEGER NOT NULL DEFAULT 0,
+    last_skipped_watermark INTEGER NOT NULL DEFAULT 0,
+    last_watermark_at TEXT,
+    http_etag TEXT,
+    http_last_modified TEXT
 );
 
 CREATE TABLE IF NOT EXISTS pipeline_runs (
@@ -158,11 +176,12 @@ _SOURCE_IMAGE_COLUMNS = (
     ("image_credit", "TEXT"),
     ("image_license", "TEXT"),
     ("image_extraction_status", "TEXT NOT NULL DEFAULT 'pending'"),
+    ("image_usage_eligibility", "TEXT NOT NULL DEFAULT 'pending'"),
 )
 
 
 def _migrate_source_documents(conn: sqlite3.Connection) -> None:
-    """Safely add image extraction columns to existing source_documents tables."""
+    """Safely add image extraction columns to existing tables and backfill flags."""
     existing = {
         row[1]
         for row in conn.execute("PRAGMA table_info(source_documents)").fetchall()
@@ -172,6 +191,48 @@ def _migrate_source_documents(conn: sqlite3.Connection) -> None:
             conn.execute(
                 f"ALTER TABLE source_documents ADD COLUMN {col_name} {col_type}"
             )
+
+    cache_cols = {
+        row[1] for row in conn.execute("PRAGMA table_info(image_cache)").fetchall()
+    }
+    if "image_usage_eligibility" not in cache_cols:
+        conn.execute(
+            "ALTER TABLE image_cache ADD COLUMN image_usage_eligibility TEXT NOT NULL DEFAULT 'pending'"
+        )
+
+    # Backfill eligibility labels on previously resolved rows idempotently.
+    conn.execute(
+        """
+        UPDATE source_documents
+        SET image_usage_eligibility = 'eligible_editorial_link'
+        WHERE image_extraction_status = 'extracted'
+          AND image_usage_eligibility = 'pending'
+        """
+    )
+    conn.execute(
+        """
+        UPDATE source_documents
+        SET image_usage_eligibility = 'fallback_cc0'
+        WHERE image_extraction_status = 'fallback'
+          AND image_usage_eligibility = 'pending'
+        """
+    )
+    conn.execute(
+        """
+        UPDATE image_cache
+        SET image_usage_eligibility = 'eligible_editorial_link'
+        WHERE status = 'extracted'
+          AND image_usage_eligibility = 'pending'
+        """
+    )
+    conn.execute(
+        """
+        UPDATE image_cache
+        SET image_usage_eligibility = 'fallback_cc0'
+        WHERE status = 'fallback'
+          AND image_usage_eligibility = 'pending'
+        """
+    )
 
 
 def init_db(db_path: Path = DEFAULT_DB_PATH) -> None:
@@ -921,8 +982,9 @@ def save_image_cache(
                 """
                 INSERT INTO image_cache (
                     article_id, article_url, image_url, image_alt, image_source,
-                    image_credit, image_license, status, detail, checked_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    image_credit, image_license, image_usage_eligibility,
+                    status, detail, checked_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(article_id) DO UPDATE SET
                     article_url = excluded.article_url,
                     image_url = excluded.image_url,
@@ -930,6 +992,7 @@ def save_image_cache(
                     image_source = excluded.image_source,
                     image_credit = excluded.image_credit,
                     image_license = excluded.image_license,
+                    image_usage_eligibility = excluded.image_usage_eligibility,
                     status = excluded.status,
                     detail = excluded.detail,
                     checked_at = excluded.checked_at
@@ -942,6 +1005,7 @@ def save_image_cache(
                     candidate.image_source,
                     candidate.image_credit,
                     candidate.image_license,
+                    getattr(candidate, "image_usage_eligibility", "pending"),
                     candidate.image_extraction_status,
                     detail,
                     checked_iso,
@@ -958,9 +1022,10 @@ def update_document_image(
     image_credit: str | None,
     image_license: str | None,
     image_extraction_status: str,
+    image_usage_eligibility: str = "pending",
     db_path: Path = DEFAULT_DB_PATH,
 ) -> None:
-    """Update the 6 image metadata columns on an existing source_documents row."""
+    """Update the image metadata and eligibility columns on a source_documents row."""
     init_db(db_path)
     with closing(_connect(db_path)) as conn:
         with conn:
@@ -972,7 +1037,8 @@ def update_document_image(
                     image_source = ?,
                     image_credit = ?,
                     image_license = ?,
-                    image_extraction_status = ?
+                    image_extraction_status = ?,
+                    image_usage_eligibility = ?
                 WHERE article_id = ?
                 """,
                 (
@@ -982,6 +1048,7 @@ def update_document_image(
                     image_credit,
                     image_license,
                     image_extraction_status,
+                    image_usage_eligibility,
                     article_id,
                 ),
             )
@@ -992,18 +1059,27 @@ def list_articles_needing_images(
     db_path: Path = DEFAULT_DB_PATH,
     limit: int = 25,
     include_resolved: bool = False,
+    rss_only: bool = False,
 ) -> list[dict[str, Any]]:
-    """Return newest RSS/news articles needing image extraction or verification."""
+    """Return articles needing image extraction, prioritizing publisher RSS images.
+
+    Priority order:
+    1. Non-arXiv news articles that already carry a pending `rss_*` image URL.
+    2. Non-arXiv news articles missing an image.
+    3. arXiv research entries (resolved locally to research.svg without HTML fetches).
+    """
     init_db(db_path)
-    where_sql = (
-        "WHERE source_type != 'search'"
-        if include_resolved
-        else (
-            "WHERE source_type != 'search' AND "
+    clauses = ["source_type != 'search'"]
+    if not include_resolved:
+        clauses.append(
             "(image_extraction_status IS NULL OR image_extraction_status IN ('pending', 'failed') "
             "OR image_url IS NULL)"
         )
-    )
+    if rss_only:
+        clauses.append("image_source LIKE 'rss_%'")
+        clauses.append("image_url IS NOT NULL")
+
+    where_sql = "WHERE " + " AND ".join(clauses)
     with closing(_connect(db_path)) as conn:
         conn.row_factory = sqlite3.Row
         rows = conn.execute(
@@ -1011,10 +1087,15 @@ def list_articles_needing_images(
             SELECT
                 article_id, title, source_name, source_url,
                 image_url, image_alt, image_source, image_credit,
-                image_license, image_extraction_status
+                image_license, image_extraction_status, image_usage_eligibility
             FROM source_documents
             {where_sql}
             ORDER BY
+                CASE
+                    WHEN LOWER(source_name) LIKE '%arxiv%' THEN 3
+                    WHEN image_source LIKE 'rss_%' AND image_url IS NOT NULL THEN 1
+                    ELSE 2
+                END ASC,
                 CASE WHEN published_at IS NULL THEN 1 ELSE 0 END ASC,
                 published_at DESC,
                 fetched_at DESC
@@ -1023,3 +1104,186 @@ def list_articles_needing_images(
             (limit,),
         ).fetchall()
     return [dict(row) for row in rows]
+
+
+def get_source_health(
+    source_name: str,
+    db_path: Path = DEFAULT_DB_PATH,
+) -> dict[str, Any] | None:
+    """Return persisted health and watermark metadata for one source."""
+    init_db(db_path)
+    with closing(_connect(db_path)) as conn:
+        conn.row_factory = sqlite3.Row
+        row = conn.execute(
+            "SELECT * FROM source_health WHERE source_name = ?",
+            (source_name,),
+        ).fetchone()
+        return dict(row) if row is not None else None
+
+
+def list_source_health(db_path: Path = DEFAULT_DB_PATH) -> list[dict[str, Any]]:
+    """Return health records for all tracked sources ordered by source_name."""
+    init_db(db_path)
+    with closing(_connect(db_path)) as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            "SELECT * FROM source_health ORDER BY source_name ASC"
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+
+def update_source_health(
+    *,
+    source_name: str,
+    source_url: str,
+    status: str,
+    attempted_at: datetime,
+    fetched_count: int = 0,
+    new_count: int = 0,
+    skipped_watermark: int = 0,
+    watermark_at: datetime | None = None,
+    error: str | None = None,
+    http_etag: str | None = None,
+    http_last_modified: str | None = None,
+    db_path: Path = DEFAULT_DB_PATH,
+) -> None:
+    """Upsert per-source health, consecutive failure counts, and watermark."""
+    init_db(db_path)
+    attempt_iso = attempted_at.astimezone(timezone.utc).isoformat()
+    incoming_wm = (
+        watermark_at.astimezone(timezone.utc).isoformat()
+        if watermark_at is not None
+        else None
+    )
+    is_success = status in {"ok", "not_modified"}
+
+    with closing(_connect(db_path)) as conn:
+        with conn:
+            existing = conn.execute(
+                """
+                SELECT last_success_at, consecutive_failures, last_watermark_at,
+                       http_etag, http_last_modified
+                FROM source_health
+                WHERE source_name = ?
+                """,
+                (source_name,),
+            ).fetchone()
+
+            if existing is None:
+                last_success = attempt_iso if is_success else None
+                failures = 0 if is_success else 1
+                best_wm = incoming_wm
+                saved_etag = http_etag if is_success else None
+                saved_lm = http_last_modified if is_success else None
+                conn.execute(
+                    """
+                    INSERT INTO source_health (
+                        source_name, source_url, last_attempt_at, last_success_at,
+                        last_status, consecutive_failures, last_error,
+                        last_fetched_count, last_new_count, last_skipped_watermark,
+                        last_watermark_at, http_etag, http_last_modified
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        source_name,
+                        source_url,
+                        attempt_iso,
+                        last_success,
+                        status,
+                        failures,
+                        None if is_success else error,
+                        fetched_count,
+                        new_count,
+                        skipped_watermark,
+                        best_wm,
+                        saved_etag,
+                        saved_lm,
+                    ),
+                )
+                return
+
+            prev_success, prev_failures, prev_wm, prev_etag, prev_lm = existing
+            last_success = attempt_iso if is_success else prev_success
+            failures = 0 if is_success else int(prev_failures) + 1
+            best_wm = prev_wm
+            if incoming_wm is not None and (prev_wm is None or incoming_wm > prev_wm):
+                best_wm = incoming_wm
+            saved_etag = http_etag if (is_success and http_etag) else prev_etag
+            saved_lm = (
+                http_last_modified if (is_success and http_last_modified) else prev_lm
+            )
+
+            conn.execute(
+                """
+                UPDATE source_health SET
+                    source_url = ?,
+                    last_attempt_at = ?,
+                    last_success_at = ?,
+                    last_status = ?,
+                    consecutive_failures = ?,
+                    last_error = ?,
+                    last_fetched_count = ?,
+                    last_new_count = ?,
+                    last_skipped_watermark = ?,
+                    last_watermark_at = ?,
+                    http_etag = ?,
+                    http_last_modified = ?
+                WHERE source_name = ?
+                """,
+                (
+                    source_url,
+                    attempt_iso,
+                    last_success,
+                    status,
+                    failures,
+                    None if is_success else error,
+                    fetched_count,
+                    new_count,
+                    skipped_watermark,
+                    best_wm,
+                    saved_etag,
+                    saved_lm,
+                    source_name,
+                ),
+            )
+
+
+def get_existing_article_ids(
+    source_name: str,
+    db_path: Path = DEFAULT_DB_PATH,
+) -> set[str]:
+    """Return known article_ids for a source to enable incremental deduplication."""
+    init_db(db_path)
+    with closing(_connect(db_path)) as conn:
+        rows = conn.execute(
+            "SELECT article_id FROM source_documents WHERE source_name = ?",
+            (source_name,),
+        ).fetchall()
+        return {str(row[0]) for row in rows}
+
+
+def get_source_watermark(
+    source_name: str,
+    db_path: Path = DEFAULT_DB_PATH,
+) -> datetime | None:
+    """Return the latest known UTC publication watermark for a source."""
+    init_db(db_path)
+    with closing(_connect(db_path)) as conn:
+        health_row = conn.execute(
+            "SELECT last_watermark_at FROM source_health WHERE source_name = ?",
+            (source_name,),
+        ).fetchone()
+        doc_row = conn.execute(
+            "SELECT MAX(published_at) FROM source_documents WHERE source_name = ?",
+            (source_name,),
+        ).fetchone()
+
+    candidates = [
+        val for val in (health_row[0] if health_row else None, doc_row[0] if doc_row else None) if val
+    ]
+    if not candidates:
+        return None
+    raw = max(candidates)
+    iso = raw[:-1] + "+00:00" if raw.endswith("Z") else raw
+    dt = datetime.fromisoformat(iso)
+    return dt.astimezone(timezone.utc) if dt.tzinfo is not None else None

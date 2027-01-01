@@ -11,6 +11,7 @@ import requests
 from pydantic import ValidationError
 
 from src.news.rss_collector import (
+    FetchResult,
     clean_html_text,
     collect_all,
     load_sources,
@@ -214,12 +215,12 @@ def test_collect_all_isolates_source_failures_and_deduplicates_across_sources() 
         _sample_source("GoodTwo", "https://good2.example.com/rss.xml"),
     ]
 
-    def fake_fetch(url: str, timeout: int = 15) -> bytes:
+    def fake_fetch(url: str, **kwargs) -> FetchResult:
         if "broken" in url:
             raise requests.HTTPError("503 Server Error")
-        return good_xml
+        return FetchResult(content=good_xml)
 
-    with patch("src.news.rss_collector.fetch_feed_bytes", side_effect=fake_fetch):
+    with patch("src.news.rss_collector.fetch_feed_with_retries", side_effect=fake_fetch):
         docs, results = collect_all(sources, fetched_at=FIXED_NOW)
 
     assert len(results) == 3
@@ -250,10 +251,15 @@ def test_collect_all_skips_disabled_sources() -> None:
     )
     active = _sample_source("Active", "https://active.example.com/rss.xml")
 
-    with patch("src.news.rss_collector.fetch_feed_bytes", return_value=good_xml) as mock_fetch:
+    with patch(
+        "src.news.rss_collector.fetch_feed_with_retries",
+        return_value=FetchResult(content=good_xml),
+    ) as mock_fetch:
         docs, results = collect_all([disabled, active], fetched_at=FIXED_NOW)
 
-    mock_fetch.assert_called_once_with("https://active.example.com/rss.xml", timeout=15)
+    mock_fetch.assert_called_once()
+    assert mock_fetch.call_args.args[0] == "https://active.example.com/rss.xml"
+    assert mock_fetch.call_args.kwargs["timeout"] == 15
     assert len(results) == 1
     assert results[0].source_name == "Active"
     assert len(docs) == 1

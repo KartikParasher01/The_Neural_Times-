@@ -108,6 +108,7 @@ class ImageCandidate:
     image_credit: str | None
     image_license: str
     image_extraction_status: str  # 'extracted' or 'fallback'
+    image_usage_eligibility: str = "eligible_editorial_link"
 
 
 class _ArticleMetaParser(HTMLParser):
@@ -252,6 +253,7 @@ def build_fallback_image(
         image_credit="The Neural Times",
         image_license=FALLBACK_IMAGE_LICENSE,
         image_extraction_status="fallback",
+        image_usage_eligibility="fallback_cc0",
     )
 
 
@@ -578,13 +580,16 @@ def resolve_article_image(
     if not force:
         cached = get_cached_image(article_id, db_path=db_path)
         if cached is not None and cached.get("status") in {"extracted", "fallback"} and cached.get("image_url"):
+            status = str(cached["status"])
+            default_elig = "fallback_cc0" if status == "fallback" else "eligible_editorial_link"
             return ImageCandidate(
                 image_url=str(cached["image_url"]),
                 image_alt=cached.get("image_alt"),
                 image_source=str(cached.get("image_source") or "cache"),
                 image_credit=cached.get("image_credit"),
                 image_license=str(cached.get("image_license") or PUBLISHER_IMAGE_LICENSE),
-                image_extraction_status=str(cached["status"]),
+                image_extraction_status=status,
+                image_usage_eligibility=str(cached.get("image_usage_eligibility") or default_elig),
             )
 
     detail: str | None = None
@@ -601,6 +606,18 @@ def resolve_article_image(
             )
             return existing_rss_image
         detail = "rss_image_failed_verification"
+
+    # Skip HTML fetching for arXiv papers (no editorial hero photo; avoids starving news queue).
+    if "arxiv" in source_name.lower():
+        fallback = build_fallback_image(title=title, source_name=source_name)
+        save_image_cache(
+            article_id=article_id,
+            article_url=article_url,
+            candidate=fallback,
+            detail="arxiv_skipped_html",
+            db_path=db_path,
+        )
+        return fallback
 
     # Next inspect article HTML metadata: og:image -> twitter:image -> schema.org.
     html_text = fetch_article_html(article_url)
@@ -643,14 +660,24 @@ def backfill_article_images(
     limit: int = 25,
     verify: bool = True,
     force: bool = False,
+    rss_only: bool = False,
 ) -> dict[str, int]:
-    """Process images for stored articles missing extracted/cached images."""
+    """Process images for stored articles, prioritizing publisher RSS candidates."""
     rows = list_articles_needing_images(
         db_path=db_path,
         limit=limit,
         include_resolved=force,
+        rss_only=rss_only,
     )
-    counts = {"processed": 0, "extracted": 0, "fallback": 0, "failed": 0}
+    counts = {
+        "processed": 0,
+        "extracted": 0,
+        "rss_extracted": 0,
+        "html_extracted": 0,
+        "fallback": 0,
+        "arxiv_skipped": 0,
+        "failed": 0,
+    }
 
     for row in rows:
         article_id = str(row["article_id"])
@@ -667,6 +694,7 @@ def backfill_article_images(
                 image_credit=row.get("image_credit"),
                 image_license=str(row.get("image_license") or PUBLISHER_IMAGE_LICENSE),
                 image_extraction_status="extracted",
+                image_usage_eligibility="eligible_editorial_link",
             )
 
         try:
@@ -688,17 +716,26 @@ def backfill_article_images(
                 image_credit=chosen.image_credit,
                 image_license=chosen.image_license,
                 image_extraction_status=chosen.image_extraction_status,
+                image_usage_eligibility=chosen.image_usage_eligibility,
                 db_path=db_path,
             )
             counts["processed"] += 1
-            counts[chosen.image_extraction_status] = (
-                counts.get(chosen.image_extraction_status, 0) + 1
-            )
+            if chosen.image_extraction_status == "extracted":
+                counts["extracted"] += 1
+                if chosen.image_source.startswith("rss_"):
+                    counts["rss_extracted"] += 1
+                else:
+                    counts["html_extracted"] += 1
+            elif chosen.image_extraction_status == "fallback":
+                counts["fallback"] += 1
+                if "arxiv" in source_name.lower():
+                    counts["arxiv_skipped"] += 1
             logger.info(
-                "event=image_resolved source=%s status=%s origin=%s article_id=%s",
+                "event=image_resolved source=%s status=%s origin=%s eligibility=%s article_id=%s",
                 source_name,
                 chosen.image_extraction_status,
                 chosen.image_source,
+                chosen.image_usage_eligibility,
                 article_id[:12],
             )
         except Exception as exc:
@@ -711,6 +748,7 @@ def backfill_article_images(
                 image_credit=None,
                 image_license=None,
                 image_extraction_status="failed",
+                image_usage_eligibility="ineligible",
                 db_path=db_path,
             )
             logger.error(
@@ -741,6 +779,11 @@ def main() -> int:
     parser.add_argument("--limit", type=int, default=25, help="Max articles to process.")
     parser.add_argument("--no-verify", action="store_true", help="Skip HTTP HEAD verification.")
     parser.add_argument("--force", action="store_true", help="Ignore cached results and re-extract.")
+    parser.add_argument(
+        "--rss-only",
+        action="store_true",
+        help="Validate only articles that already have pending rss_* image candidates.",
+    )
     parser.add_argument("--db-path", type=Path, default=DEFAULT_DB_PATH)
     args = parser.parse_args()
 
@@ -750,6 +793,7 @@ def main() -> int:
         limit=args.limit,
         verify=not args.no_verify,
         force=args.force,
+        rss_only=args.rss_only,
     )
     return 0
 

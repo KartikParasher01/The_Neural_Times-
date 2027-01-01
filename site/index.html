@@ -3,31 +3,77 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Neural Times — Local Preview Edition</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>The Neural Times — Independent Intelligence. Every Day.</title>
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
-  <div class="page-shell">
-    <header class="masthead">
-      <div class="masthead-top">
-        <span class="edition-tag">Local SQLite Preview</span>
-        <span id="edition-date" class="edition-date">Loading edition...</span>
-        <span id="edition-freshness" class="edition-freshness"></span>
+  <div class="utility-strip">
+    <div class="utility-inner">
+      <div class="utility-left">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="edition-status-text"><strong>LIVE EDITION</strong> · Loading source status...</span>
       </div>
+      <div class="utility-right">
+        <span id="edition-freshness" class="utility-freshness"></span>
+      </div>
+    </div>
+  </div>
 
-      <h1 class="masthead-title">The Neural Times</h1>
-      <p class="masthead-subtitle">Source-first AI intelligence — evidence over hype</p>
+  <div class="masthead-band">
+    <div class="masthead-band-inner">
+      <header class="masthead">
+        <div class="masthead-bar">
+          <div class="masthead-date-col">
+            <div id="edition-date" class="edition-date">Loading edition...</div>
+            <div class="edition-sub">Morning edition · 8:00 AM IST</div>
+          </div>
 
-      <nav class="desk-nav" aria-label="Newspaper desks">
-        <button class="nav-tab is-active" type="button" data-desk="today">Today</button>
-        <button class="nav-tab" type="button" data-desk="research">Research</button>
-        <button class="nav-tab" type="button" data-desk="developers">Developers</button>
-        <button class="nav-tab" type="button" data-desk="models">Models</button>
-        <button class="nav-tab is-upcoming" type="button" data-desk="industry" data-phase="Phase 5">Industry</button>
-        <button class="nav-tab is-upcoming" type="button" data-desk="conversation" data-phase="Phase 6">Conversation</button>
-        <button class="nav-tab" type="button" data-desk="benchmarks">Benchmarks</button>
-      </nav>
-    </header>
+          <div class="masthead-actions">
+            <button type="button" id="header-search-btn" class="search-trigger" aria-expanded="false" aria-controls="search-panel">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <span>Search</span>
+            </button>
+            <button type="button" id="daily-brief-btn" class="brief-cta-btn">The Daily Brief</button>
+          </div>
+        </div>
+
+        <h1 class="masthead-title">The Neural Times<span class="masthead-dot" aria-hidden="true">.</span></h1>
+        <p class="masthead-tagline">INDEPENDENT INTELLIGENCE. EVERY DAY.</p>
+
+        <div id="search-panel" class="search-panel" hidden>
+          <div class="search-panel-inner">
+            <input
+              id="news-search-input"
+              class="news-search-input"
+              type="search"
+              placeholder="Search today's headlines, publishers, topics..."
+              aria-label="Search AI news"
+            />
+            <button type="button" id="search-clear-btn" class="search-clear-btn">Clear</button>
+          </div>
+          <div id="search-results-wrap" class="search-results-wrap" hidden>
+            <p id="search-results-count" class="search-results-count"></p>
+            <ul id="search-results-list" class="search-results-list"></ul>
+          </div>
+        </div>
+
+        <nav class="desk-nav" aria-label="Newspaper sections">
+          <a class="nav-tab is-active" href="#top-edition">Today</a>
+          <a class="nav-tab" href="#latest-news">Latest</a>
+          <a class="nav-tab" href="#section-models">Models</a>
+          <a class="nav-tab" href="#section-research">Research</a>
+          <a class="nav-tab" href="#section-industry">Industry</a>
+          <a class="nav-tab" href="#section-developers">Developers</a>
+          <a class="nav-tab" href="#section-explainers">Explainers</a>
+        </nav>
+      </header>
+    </div>
+  </div>
+
+  <div class="page-shell">
 
     <div class="ticker-bar" aria-label="Latest headlines">
       <span class="ticker-label">Latest</span>
@@ -36,223 +82,73 @@
       </div>
     </div>
 
-    <div class="preview-notice" role="note">
-      <strong>Early vertical slice:</strong> Displaying real records directly from
-      <code>data/neural_times.db</code> (RSS feeds &amp; official arXiv API). No LLM summaries
-      or fabricated rankings — click any headline to read the original source.
-    </div>
-
-    <main id="desk-today" class="desk-view is-active">
-      <section class="today-grid" aria-label="Today's edition">
+    <main id="top-edition" class="newspaper-main">
+      <section class="today-grid" aria-label="Front page">
         <div class="main-column">
+          <p class="kicker-bar"><span>The Big Story</span></p>
           <article id="lead-story" class="lead-story"></article>
-          <div class="section-rule"><span>Top News</span></div>
+
+          <div id="latest-news" class="section-rule"><span>Latest AI News</span></div>
           <div id="secondary-grid" class="secondary-grid"></div>
         </div>
 
-        <aside class="wire-column" aria-label="The Wire">
+        <aside class="wire-column" aria-label="Latest Updates">
           <div class="wire-header">
-            <h2>The Wire</h2>
-            <span class="wire-sub">Chronological feed</span>
+            <h2>Latest Updates</h2>
+            <span class="wire-sub">All day · IST</span>
           </div>
           <ul id="wire-list" class="wire-list"></ul>
         </aside>
       </section>
 
-      <section id="today-stats" class="stats-strip" aria-label="Edition statistics"></section>
-    </main>
-
-    <main id="desk-research" class="desk-view" hidden>
-      <section class="research-header">
-        <div>
-          <p class="eyebrow">Evergreen Library</p>
-          <h2 class="desk-title">AI Research Desk</h2>
-          <p class="desk-intro">
-            Foundational papers and recent arXiv submissions stored with stable base IDs,
-            version tracking, and preprint labels.
-          </p>
-        </div>
-        <div id="research-stats" class="research-stats"></div>
+      <section id="section-models" class="topic-section" hidden>
+        <div class="section-rule"><span>New Model Releases</span></div>
+        <div id="grid-models" class="topic-grid"></div>
       </section>
 
-      <section class="research-controls" aria-label="Filter research papers">
-        <input
-          id="research-search"
-          class="search-input"
-          type="search"
-          placeholder="Search title, author, abstract, or arXiv ID..."
-          aria-label="Search research papers"
-        />
-        <div id="research-filters" class="filter-pills" role="group" aria-label="Category filters">
-          <button class="pill is-active" type="button" data-filter="all">All</button>
-          <button class="pill" type="button" data-filter="foundational">Foundational</button>
-          <button class="pill" type="button" data-filter="cs.CL">cs.CL</button>
-          <button class="pill" type="button" data-filter="cs.LG">cs.LG</button>
-          <button class="pill" type="button" data-filter="cs.CV">cs.CV</button>
-          <button class="pill" type="button" data-filter="cs.AI">cs.AI</button>
+      <section id="section-research" class="topic-section" hidden>
+        <div class="section-rule"><span>Research Developments</span></div>
+        <div id="grid-research" class="topic-grid"></div>
+        <div id="research-briefs-wrap" class="research-briefs" hidden>
+          <h3 class="briefs-heading">Latest from arXiv Preprints</h3>
+          <ul id="research-briefs-list" class="briefs-list"></ul>
         </div>
       </section>
 
-      <p id="research-count" class="result-count"></p>
-      <div id="research-list" class="research-list"></div>
-    </main>
-
-    <main id="desk-developers" class="desk-view" hidden>
-      <section class="research-header">
-        <div>
-          <p class="eyebrow">GitHub Discovery</p>
-          <h2 class="desk-title">Developers Desk</h2>
-          <p id="developers-intro" class="desk-intro">
-            Deterministic top-20 ranking of active AI repositories built from real
-            GitHub REST API snapshots stored in SQLite.
-          </p>
-        </div>
-        <div id="developers-stats" class="research-stats"></div>
+      <section id="section-industry" class="topic-section" hidden>
+        <div class="section-rule"><span>Industry Developments</span></div>
+        <div id="grid-industry" class="topic-grid"></div>
       </section>
 
-      <section class="research-controls" aria-label="Filter repositories">
-        <input
-          id="developers-search"
-          class="search-input"
-          type="search"
-          placeholder="Search repo name, description, language, or topic..."
-          aria-label="Search GitHub repositories"
-        />
-        <div id="developers-filters" class="filter-pills" role="group" aria-label="Repository category filters">
-          <button class="pill is-active" type="button" data-filter="all">All</button>
-          <button class="pill" type="button" data-filter="llm">llm</button>
-          <button class="pill" type="button" data-filter="rag">rag</button>
-          <button class="pill" type="button" data-filter="agents">agents</button>
-          <button class="pill" type="button" data-filter="mcp">mcp</button>
-          <button class="pill" type="button" data-filter="vector-db">vector-db</button>
-        </div>
+      <section id="section-developers" class="topic-section" hidden>
+        <div class="section-rule"><span>Developer Discoveries</span></div>
+        <div id="grid-developers" class="topic-grid"></div>
       </section>
 
-      <p id="developers-count" class="result-count"></p>
-      <div id="developers-list" class="developers-list"></div>
-    </main>
-
-    <main id="desk-models" class="desk-view" hidden>
-      <section class="research-header">
-        <div>
-          <p class="eyebrow">Global AI Directory</p>
-          <h2 class="desk-title">AI Model Directory</h2>
-          <p class="desk-intro">
-            Discover and compare global proprietary, open-source, and open-weight models across
-            9 categories with independent filters, profiles, and side-by-side comparison.
-          </p>
-        </div>
-        <div id="models-stats" class="research-stats"></div>
+      <section id="section-explainers" class="topic-section" hidden>
+        <div class="section-rule"><span>AI Explainers &amp; Interesting Facts</span></div>
+        <div id="grid-explainers" class="topic-grid"></div>
       </section>
 
-      <div class="preview-notice" role="note">
-        <strong>Sample catalog data:</strong> Entries below are clearly labelled <code>sample</code>
-        records demonstrating the full scalable schema. Unverified prices, token limits, inference speeds,
-        and benchmark scores remain <code>N/A</code>. Verify live specs at each official source link.
-      </div>
-
-      <div id="models-categories" class="filter-pills models-cats" role="group" aria-label="Model categories"></div>
-
-      <section class="models-toolbar" aria-label="Search and filter models">
-        <input
-          id="models-search"
-          class="search-input"
-          type="search"
-          placeholder="Search model name, developer, capability, or use case..."
-          aria-label="Search models"
-        />
-        <div class="toolbar-right">
-          <select id="models-sort" class="filter-select" aria-label="Sort models">
-            <option value="release_desc">Sort: Newest release</option>
-            <option value="name_asc">Sort: Name (A–Z)</option>
-            <option value="developer_asc">Sort: Developer (A–Z)</option>
-            <option value="context_desc">Sort: Largest context</option>
-            <option value="price_asc">Sort: Lowest input price</option>
-          </select>
-          <select id="models-pagesize" class="filter-select" aria-label="Items per page">
-            <option value="8">8 / page</option>
-            <option value="16">16 / page</option>
-            <option value="0">Show all</option>
-          </select>
-          <div class="view-toggle" role="group" aria-label="Display layout">
-            <button id="view-grid-btn" class="pill is-active" type="button">Grid</button>
-            <button id="view-table-btn" class="pill" type="button">Table</button>
-          </div>
-        </div>
-      </section>
-
-      <section class="models-filters-grid" aria-label="Independent filters">
-        <select id="filter-developer" class="filter-select" aria-label="Developer"><option value="">All developers</option></select>
-        <select id="filter-country" class="filter-select" aria-label="Country"><option value="">All countries</option></select>
-        <select id="filter-license" class="filter-select" aria-label="License"><option value="">All licenses</option></select>
-        <select id="filter-tier" class="filter-select" aria-label="API access tier"><option value="">All access tiers</option></select>
-        <select id="filter-context" class="filter-select" aria-label="Context window">
-          <option value="">Any context window</option>
-          <option value="known">Known context only</option>
-          <option value="32k">32K+ tokens</option>
-          <option value="128k">128K+ tokens</option>
-        </select>
-        <select id="filter-price" class="filter-select" aria-label="Input pricing">
-          <option value="">Any pricing</option>
-          <option value="free">Free / local</option>
-          <option value="low">$1/1M or less</option>
-          <option value="unknown">Price N/A</option>
-        </select>
-        <select id="filter-year" class="filter-select" aria-label="Release year"><option value="">Any release year</option></select>
-        <button id="models-reset-filters" class="pill" type="button">Reset filters</button>
-      </section>
-
-      <p id="models-count" class="result-count"></p>
-      <div id="models-results"></div>
-      <div id="models-pagination" class="pagination-bar" aria-label="Pagination"></div>
-    </main>
-
-    <main id="desk-model-profile" class="desk-view" hidden>
-      <div id="model-profile-root" class="profile-root"></div>
-    </main>
-
-    <main id="desk-model-compare" class="desk-view" hidden>
-      <div id="model-compare-root"></div>
-    </main>
-
-    <main id="desk-benchmarks" class="desk-view" hidden>
-      <section class="research-header">
-        <div>
-          <p class="eyebrow">Cohort-Aware Comparisons</p>
-          <h2 class="desk-title">Benchmarks Desk</h2>
-        </div>
-      </section>
-      <div id="benchmarks-root"></div>
-    </main>
-
-    <main id="desk-upcoming" class="desk-view" hidden>
-      <section class="upcoming-panel">
-        <p id="upcoming-phase" class="eyebrow"></p>
-        <h2 id="upcoming-title" class="desk-title"></h2>
-        <p id="upcoming-copy" class="desk-intro"></p>
-        <button class="back-btn" type="button" id="back-to-today">Back to Today's Edition</button>
-      </section>
+      <section id="today-stats" class="edition-meta-strip" aria-label="Edition details"></section>
     </main>
 
     <footer class="site-footer">
-      <span>The Neural Times — Local MVP Preview (Phases 1 &amp; 2)</span>
-      <span>Stored in UTC · Displayed in IST (UTC+05:30)</span>
+      <span><strong>The Neural Times</strong> · Source-first AI Newspaper (V1)</span>
+      <span>Timestamps stored in UTC · Displayed in IST (UTC+05:30)</span>
     </footer>
   </div>
 
-  <div id="compare-tray" class="compare-tray" hidden role="region" aria-label="Selected models for comparison">
-    <div class="compare-tray-left">
-      <strong id="compare-tray-count"></strong>
-      <div id="compare-chips" class="compare-chips"></div>
-    </div>
-    <div class="compare-tray-actions">
-      <button id="compare-clear-btn" class="pill" type="button">Clear</button>
-      <button id="compare-go-btn" class="back-btn" type="button">Compare Side by Side</button>
-    </div>
+  <!-- Story Reader / Daily Brief Modal -->
+  <div id="story-modal" class="story-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="story-modal-backdrop" id="modal-backdrop"></div>
+    <article class="story-modal-card">
+      <button type="button" class="modal-close-btn" id="modal-close" aria-label="Close modal">&times;</button>
+      <div id="modal-body"></div>
+    </article>
   </div>
 
-  <script src="data.js"></script>
-  <script src="models.js"></script>
-  <script src="app.js"></script>
+  <script src="data.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

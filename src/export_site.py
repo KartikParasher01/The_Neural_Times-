@@ -28,10 +28,69 @@ from src.storage import (
 )
 
 DEFAULT_SITE_DIR = Path("site")
-DEFAULT_STORY_LIMIT = 20
-DEFAULT_PER_SOURCE = 4
+DEFAULT_STORY_LIMIT = 36
+DEFAULT_PER_SOURCE = 8
 DEFAULT_PAPER_LIMIT = 100
 DEFAULT_REPO_LIMIT = 20
+
+
+def _classify_v1_section(title: str, source_name: str, summary: str | None) -> str:
+    """Deterministically map a source article to a V1 homepage news section."""
+    src = (source_name or "").lower()
+    text = f"{title} {summary or ''} {source_name}".lower()
+
+    if "arxiv" in src:
+        return "research"
+    if "hugging face" in src or any(
+        k in text for k in ("github", "open-source", "open source", "sdk", "cli", "developer", "api ")
+    ):
+        return "developers"
+    if any(
+        k in text
+        for k in ("gpt", "claude", "gemini", "llama", "deepseek", "qwen", "mistral", "new model", "release", "checkpoint", "weights")
+    ):
+        return "models"
+    if any(
+        k in text
+        for k in ("study", "paper", "research", "scientists", "benchmark", "cryptanalysis", "alignment", "experiment")
+    ):
+        return "research"
+    if any(
+        k in text
+        for k in ("chip", "nvidia", "funding", "raises", "billion", "revenue", "company", "startup", "board", "acquisition", "enterprise", "workplace", "bill", "regulation", "congress", "trump", "healthcare", "hospital", "robot")
+    ):
+        return "industry"
+    if any(
+        k in text for k in ("guide", "tips", "how ", "why ", "explainer", "history", "what ", "future shock", "book")
+    ):
+        return "explainers"
+    return "industry"
+
+
+def _row_to_story(row: sqlite3.Row) -> dict[str, Any]:
+    raw_status = row["image_extraction_status"] or "fallback"
+    has_real_image = raw_status == "extracted" and bool(row["image_url"])
+    return {
+        "article_id": row["article_id"],
+        "title": row["title"],
+        "excerpt": trim_excerpt(row["summary"], max_chars=240),
+        "summary_full": trim_excerpt(row["summary"], max_chars=900),
+        "has_summary": bool(row["summary"] and str(row["summary"]).strip()),
+        "source_name": str(row["source_name"]),
+        "source_type": row["source_type"],
+        "source_url": row["source_url"],
+        "published_at": row["published_at"],
+        "published_ist": format_ist(row["published_at"]),
+        "fetched_at": row["fetched_at"],
+        "section": _classify_v1_section(str(row["title"]), str(row["source_name"]), row["summary"]),
+        "image_url": row["image_url"] if has_real_image else (row["image_url"] or "assets/fallbacks/default.svg"),
+        "image_alt": row["image_alt"] or row["title"],
+        "image_source": row["image_source"] or "fallback_default",
+        "image_credit": row["image_credit"] or "The Neural Times",
+        "image_license": row["image_license"] or "Original local SVG (The Neural Times — CC0)",
+        "image_extraction_status": "extracted" if has_real_image else "fallback",
+        "has_extracted_image": has_real_image,
+    }
 
 
 def select_site_stories(
@@ -40,18 +99,25 @@ def select_site_stories(
     limit: int = DEFAULT_STORY_LIMIT,
     per_source: int = DEFAULT_PER_SOURCE,
     include_search: bool = False,
+    include_arxiv: bool = False,
 ) -> tuple[list[dict[str, Any]], int, int]:
     """Select diverse recent stories for the Today page.
 
     Excludes uncurated `source_type='search'` (e.g. broad Tavily test queries)
-    by default so the front page stays curated RSS primary/news sources.
+    and raw `arXiv` feeds by default so the newspaper front page highlights
+    real AI news with verified editorial images.
     Returns (stories, total_eligible_docs, distinct_sources_count).
     """
     if limit <= 0 or per_source <= 0:
         raise ValueError("limit and per_source must be positive integers")
 
     init_db(db_path)
-    where_sql = "" if include_search else "WHERE source_type != 'search'"
+    clauses: list[str] = []
+    if not include_search:
+        clauses.append("source_type != 'search'")
+    if not include_arxiv:
+        clauses.append("LOWER(source_name) NOT LIKE '%arxiv%'")
+    where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
 
     with closing(sqlite3.connect(db_path)) as conn:
         conn.row_factory = sqlite3.Row
@@ -96,30 +162,39 @@ def select_site_stories(
         if counts_by_source.get(source_name, 0) >= per_source:
             continue
         counts_by_source[source_name] = counts_by_source.get(source_name, 0) + 1
-        selected.append(
-            {
-                "article_id": row["article_id"],
-                "title": row["title"],
-                "excerpt": trim_excerpt(row["summary"], max_chars=260),
-                "has_summary": bool(row["summary"] and str(row["summary"]).strip()),
-                "source_name": source_name,
-                "source_type": row["source_type"],
-                "source_url": row["source_url"],
-                "published_at": row["published_at"],
-                "published_ist": format_ist(row["published_at"]),
-                "fetched_at": row["fetched_at"],
-                "image_url": row["image_url"] or "assets/fallbacks/default.svg",
-                "image_alt": row["image_alt"] or row["title"],
-                "image_source": row["image_source"] or "fallback_default",
-                "image_credit": row["image_credit"] or "The Neural Times",
-                "image_license": row["image_license"] or "Original local SVG (The Neural Times — CC0)",
-                "image_extraction_status": row["image_extraction_status"] or "fallback",
-            }
-        )
+        selected.append(_row_to_story(row))
         if len(selected) >= limit:
             break
 
     return selected, int(stats_row["total_docs"]), int(stats_row["total_sources"])
+
+
+def select_research_briefs(
+    db_path: Path = DEFAULT_DB_PATH,
+    *,
+    limit: int = 8,
+) -> list[dict[str, Any]]:
+    """Select compact latest arXiv research briefs for the homepage Research section."""
+    init_db(db_path)
+    with closing(sqlite3.connect(db_path)) as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            """
+            SELECT
+                article_id, title, summary, source_name, source_type,
+                source_url, published_at, fetched_at, image_url, image_alt,
+                image_source, image_credit, image_license, image_extraction_status
+            FROM source_documents
+            WHERE LOWER(source_name) LIKE '%arxiv%'
+            ORDER BY
+                CASE WHEN published_at IS NULL THEN 1 ELSE 0 END ASC,
+                published_at DESC,
+                fetched_at DESC
+            LIMIT ?
+            """,
+            (limit,),
+        ).fetchall()
+    return [_row_to_story(row) for row in rows]
 
 
 def build_site_payload(
@@ -140,7 +215,15 @@ def build_site_payload(
         limit=story_limit,
         per_source=per_source,
         include_search=include_search,
+        include_arxiv=False,
     )
+    research_briefs = select_research_briefs(db_path=db_path, limit=6)
+
+    # Ensure lead story prefers a fresh article with a real verified editorial image.
+    extracted_stories = [s for s in stories if s["has_extracted_image"]]
+    if extracted_stories and not stories[0]["has_extracted_image"]:
+        lead = extracted_stories[0]
+        stories = [lead] + [s for s in stories if s["article_id"] != lead["article_id"]]
 
     raw_papers = search_papers(limit=paper_limit, db_path=db_path)
     papers = [
@@ -200,6 +283,7 @@ def build_site_payload(
             "models_countries": models_countries,
         },
         "stories": stories,
+        "research_briefs": research_briefs,
         "papers": papers,
         "repos": repos,
         "models": models,

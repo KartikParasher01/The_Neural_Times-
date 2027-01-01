@@ -334,14 +334,17 @@ button:focus-visible {
 .ticker-viewport {
   overflow: hidden;
   flex: 1;
+  mask-image: linear-gradient(to right, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 18px, #000 calc(100% - 18px), transparent);
 }
 
 .ticker-track {
   display: flex;
-  gap: 34px;
+  align-items: center;
+  gap: 36px;
   white-space: nowrap;
   width: max-content;
-  animation: ticker-scroll 48s linear infinite;
+  animation: ticker-scroll 52s linear infinite;
 }
 
 .ticker-viewport:hover .ticker-track {
@@ -357,12 +360,14 @@ button:focus-visible {
   font-family: var(--serif);
   font-size: 0.9rem;
   color: var(--ink);
+  display: inline-flex;
+  align-items: center;
 }
 
 .ticker-source {
   font-family: var(--sans);
   font-size: 0.68rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--accent);
@@ -400,8 +405,9 @@ button:focus-visible {
 .story-figure img {
   display: block;
   width: 100%;
-  object-fit: cover;
-  background: var(--paper-soft);
+  object-fit: contain;
+  object-position: center;
+  background: #fffdf8;
   transition: transform 0.35s ease;
 }
 

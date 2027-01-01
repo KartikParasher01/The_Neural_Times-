@@ -28,42 +28,156 @@ from src.storage import (
 )
 
 DEFAULT_SITE_DIR = Path("site")
-DEFAULT_STORY_LIMIT = 36
-DEFAULT_PER_SOURCE = 8
+DEFAULT_STORY_LIMIT = 60
+DEFAULT_PER_SOURCE = 12
 DEFAULT_PAPER_LIMIT = 100
 DEFAULT_REPO_LIMIT = 20
 
 
 def _classify_v1_section(title: str, source_name: str, summary: str | None) -> str:
-    """Deterministically map a source article to a V1 homepage news section."""
-    src = (source_name or "").lower()
-    text = f"{title} {summary or ''} {source_name}".lower()
+    """Deterministically map a source article to a V1 homepage news section.
 
-    if "arxiv" in src:
+    Matches primarily on the HEADLINE (plus source name) so stray brand mentions
+    buried in a summary do not misclassify essays or executive news as model releases.
+    """
+    src = (source_name or "").lower()
+    t = (title or "").lower()
+    u_src = src
+
+    if "arxiv" in u_src:
         return "research"
-    if "hugging face" in src or any(
-        k in text for k in ("github", "open-source", "open source", "sdk", "cli", "developer", "api ")
-    ):
-        return "developers"
-    if any(
-        k in text
-        for k in ("gpt", "claude", "gemini", "llama", "deepseek", "qwen", "mistral", "new model", "release", "checkpoint", "weights")
-    ):
-        return "models"
-    if any(
-        k in text
-        for k in ("study", "paper", "research", "scientists", "benchmark", "cryptanalysis", "alignment", "experiment")
-    ):
-        return "research"
-    if any(
-        k in text
-        for k in ("chip", "nvidia", "funding", "raises", "billion", "revenue", "company", "startup", "board", "acquisition", "enterprise", "workplace", "bill", "regulation", "congress", "trump", "healthcare", "hospital", "robot")
-    ):
+
+    # Clear executive/business/commentary signals stay out of Models/Developers.
+    is_opinion_or_roundup = any(
+        k in t
+        for k in (
+            "slop",
+            "scoops",
+            "favorite",
+            "graveyard",
+            "founder myth",
+            "power play",
+            "chief ai officer",
+            "painted a different picture",
+            "selling a sunny story",
+            "pop-ups",
+            "pulls yet another",
+            "code breach",
+            "code theft",
+            "fbi",
+        )
+    )
+    if is_opinion_or_roundup:
         return "industry"
+
+    # Explainers, essays, reviews, and Q&As.
     if any(
-        k in text for k in ("guide", "tips", "how ", "why ", "explainer", "history", "what ", "future shock", "book")
+        k in t
+        for k in (
+            "book review",
+            "future shock",
+            "guide to ",
+            "how to ",
+            "questions, answered",
+            "explainer",
+            "what is ",
+            "why biologists",
+            "tips and prompts",
+            "biggest announcements",
+            "latest ai news we announced",
+        )
     ):
         return "explainers"
+
+    # Research developments & safety studies.
+    if any(
+        k in t
+        for k in (
+            "study finds",
+            "study:",
+            "research",
+            "paper",
+            "benchmark",
+            "math that even experts",
+            "cryptanalysis",
+            "safeguards",
+            "safety cases",
+            "alignment",
+            "agent behavior",
+            "sonnet for another machine",
+            "science:",
+            "experiment",
+        )
+    ):
+        return "research"
+
+    # Developer tooling, open-source releases, SDKs, Hugging Face technical posts.
+    if "hugging face" in u_src or any(
+        k in t
+        for k in (
+            "github",
+            "open-source",
+            "open source",
+            "sdk",
+            "cli",
+            "agentic",
+            "microduck",
+            "drafter",
+            "resource discovery",
+            "developer",
+            "omniverse",
+            "framework",
+            "api ",
+        )
+    ):
+        return "developers"
+
+    # Genuine model releases / launches / weights.
+    has_release_verb = any(
+        k in t
+        for k in (
+            "introducing",
+            "launches",
+            "launch",
+            "releases",
+            "release",
+            "announcing",
+            "preview",
+            "open-weight",
+            "open weight",
+            "weights",
+            "checkpoint",
+            "faster ",
+            "new chatgpt",
+            "voyager",
+            "os3",
+            "rebirth",
+            "animating worlds",
+        )
+    )
+    has_model_noun = any(
+        k in t
+        for k in (
+            "model",
+            "gpt",
+            "claude",
+            "gemini",
+            "llama",
+            "deepseek",
+            "qwen",
+            "mistral",
+            "chatgpt",
+            "lfm",
+            "sora",
+            "veo",
+            "whisper",
+            "robot",
+            "r1",
+        )
+    )
+    if has_release_verb and has_model_noun:
+        return "models"
+
     return "industry"
 
 

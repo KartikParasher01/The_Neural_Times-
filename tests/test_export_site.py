@@ -6,7 +6,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from src.export_site import export_site
+from src.export_site import _classify_v1_section, export_site
 from src.news.rss_collector import make_article_id
 from src.schemas import GitHubRepository, RepositorySnapshot, ResearchPaper, SourceDocument
 from src.storage import save_documents, save_papers, save_repositories
@@ -150,3 +150,54 @@ def test_export_site_can_include_search_rows_when_requested(tmp_path: Path) -> N
     payload = json.loads(json_path.read_text(encoding="utf-8"))
     assert payload["stats"]["news_documents_total"] == 2
     assert {s["source_name"] for s in payload["stories"]} == {"OpenAI", "Tavily"}
+
+
+def test_classify_v1_section_avoids_misclassifying_opinion_and_roundups() -> None:
+    assert (
+        _classify_v1_section(
+            "Claude’s office suite is a logical step toward workplace slopification",
+            "The Verge AI",
+            "Claude's version of Google Docs makes perfect sense.",
+        )
+        == "industry"
+    )
+    assert (
+        _classify_v1_section(
+            "AI is giving people an extreme case of future shock",
+            "MIT Tech Review AI",
+            "Anthropic's AI software Claude was toiling...",
+        )
+        == "explainers"
+    )
+    assert (
+        _classify_v1_section(
+            "We dug, we pestered, we published: our favorite scoops of 2026",
+            "TechCrunch AI",
+            "Developer and API news roundup.",
+        )
+        == "industry"
+    )
+    assert (
+        _classify_v1_section(
+            "Meta has been selling a sunny story about AI, but in private its chief AI officer painted a different picture",
+            "TechCrunch AI",
+            "How executives discussed internal AI plans.",
+        )
+        == "industry"
+    )
+    assert (
+        _classify_v1_section(
+            "Dedicated cryptanalysis safeguards for Gemini",
+            "Google DeepMind",
+            None,
+        )
+        == "research"
+    )
+    assert (
+        _classify_v1_section(
+            "Agentic Resource Discovery 1.0 and Banyan",
+            "Hugging Face Blog",
+            None,
+        )
+        == "developers"
+    )

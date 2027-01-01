@@ -12,9 +12,10 @@
   }
 
   function safeImageSrc(raw) {
-    if (typeof raw !== "string" || !raw.trim()) return "assets/fallbacks/default.svg";
-    if (raw.startsWith("assets/")) return raw;
-    return safeHttpUrl(raw) || "assets/fallbacks/default.svg";
+    const fallback = "assets/fallbacks/default.svg?v=4";
+    if (typeof raw !== "string" || !raw.trim()) return fallback;
+    if (raw.startsWith("assets/")) return raw.includes("?") ? raw : `${raw}?v=4`;
+    return safeHttpUrl(raw) || fallback;
   }
 
   function el(tag, className, text) {
@@ -51,7 +52,7 @@
     img.addEventListener("error", () => {
       if (img.dataset.fallbackApplied) return;
       img.dataset.fallbackApplied = "1";
-      img.src = "assets/fallbacks/default.svg";
+      img.src = "assets/fallbacks/default.svg?v=4";
     });
     figure.appendChild(img);
 
@@ -130,7 +131,9 @@
     h3.appendChild(titleBtn);
     card.appendChild(h3);
 
-    card.appendChild(el("p", "", story.excerpt));
+    if (story.has_summary && story.excerpt && story.excerpt !== "No source excerpt provided.") {
+      card.appendChild(el("p", "", story.excerpt));
+    }
 
     const actions = el("div", "card-actions");
     const summaryBtn = el("button", "read-link", "Read brief");
@@ -148,7 +151,7 @@
     const tickerStories = stories.slice(0, 8);
     if (!tickerStories.length) return;
 
-    // Duplicate once so CSS marquee loops seamlessly.
+    // Seamless infinite marquee; pauses cleanly on hover.
     const loop = tickerStories.concat(tickerStories);
     loop.forEach((story) => {
       const item = el("span", "ticker-item");
@@ -195,7 +198,9 @@
     leadTitleBtn.addEventListener("click", () => openModal(lead));
     h2.appendChild(leadTitleBtn);
     leadEl.appendChild(h2);
-    leadEl.appendChild(el("p", "", lead.excerpt));
+    if (lead.has_summary && lead.excerpt && lead.excerpt !== "No source excerpt provided.") {
+      leadEl.appendChild(el("p", "", lead.excerpt));
+    }
 
     const leadActions = el("div", "card-actions");
     const briefBtn = el("button", "read-link", "Read story brief");
@@ -209,8 +214,9 @@
     const secondaryPool = rest.slice(0, 4);
     secondaryPool.forEach((story) => gridEl.appendChild(buildStoryCard(story, openModal)));
 
-    // Compact Wire sidebar (next 12 fresh stories)
-    rest.slice(4, 16).forEach((story) => {
+    // Compact Latest Updates sidebar (next 10 distinct stories — no dupes with Lead or Top 4)
+    const wirePool = rest.slice(4, 14);
+    wirePool.forEach((story) => {
       const li = el("li", "wire-item");
       li.appendChild(buildMetaLine(story.source_name, story.published_ist));
       const btn = el("button", "headline-btn", story.title);
@@ -220,8 +226,12 @@
       wireEl.appendChild(li);
     });
 
-    // Topic news sections on the single V1 homepage
-    const usedIds = new Set([lead.article_id, ...secondaryPool.map((s) => s.article_id)]);
+    // Topic news sections pull strictly from stories NOT already shown above!
+    const usedIds = new Set([
+      lead.article_id,
+      ...secondaryPool.map((s) => s.article_id),
+      ...wirePool.map((s) => s.article_id),
+    ]);
     const remaining = stories.filter((s) => !usedIds.has(s.article_id));
 
     const sections = [
@@ -379,6 +389,7 @@
 
     const modal = setupModal();
     setupHeaderControls(data.stories || [], data.research_briefs || [], modal);
+    // Rotate ticker across distinct stories starting after Lead? Actually show distinct Top 5 headlines cleanly
     renderTicker(data.stories || [], modal.open);
     renderFrontPage(
       data.stories || [],

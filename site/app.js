@@ -12,9 +12,9 @@
   }
 
   function safeImageSrc(raw) {
-    const fallback = "assets/fallbacks/default.svg?v=4";
+    const fallback = "assets/fallbacks/default.svg?v=7";
     if (typeof raw !== "string" || !raw.trim()) return fallback;
-    if (raw.startsWith("assets/")) return raw.includes("?") ? raw : `${raw}?v=4`;
+    if (raw.startsWith("assets/")) return raw.includes("?") ? raw : `${raw}?v=7`;
     return safeHttpUrl(raw) || fallback;
   }
 
@@ -52,7 +52,7 @@
     img.addEventListener("error", () => {
       if (img.dataset.fallbackApplied) return;
       img.dataset.fallbackApplied = "1";
-      img.src = "assets/fallbacks/default.svg?v=4";
+      img.src = "assets/fallbacks/default.svg?v=7";
     });
     figure.appendChild(img);
 
@@ -81,6 +81,8 @@
     function open(story) {
       body.textContent = "";
       body.appendChild(buildMetaLine(story.source_name, story.published_ist));
+      const modalTags = buildEditorialTags(story);
+      if (modalTags) body.appendChild(modalTags);
       const title = el("h2", "modal-title", story.title);
       title.id = "modal-title";
       body.appendChild(title);
@@ -115,8 +117,70 @@
     return { open };
   }
 
+  function buildEditorialTags(story) {
+    const wrap = el("div", "editorial-tags");
+    let count = 0;
+
+    if (story.content_kind && story.content_kind !== "fact") {
+      const kindCls =
+        story.content_kind === "discussion" ? "etag etag-kind-discussion" : "etag etag-kind";
+      wrap.appendChild(el("span", kindCls, story.content_kind));
+      count += 1;
+    }
+
+    if (story.editorial_format && story.editorial_format !== "News Brief") {
+      wrap.appendChild(el("span", "etag etag-format", story.editorial_format));
+      count += 1;
+    }
+
+    const regions = Array.isArray(story.region_tags) ? story.region_tags : [];
+    const distinctRegions = regions.filter((r) => r && r !== "Global" && r !== "United States");
+    const displayRegions = distinctRegions.length ? distinctRegions.slice(0, 2) : [];
+    displayRegions.forEach((region) => {
+      wrap.appendChild(el("span", "etag etag-region", region));
+      count += 1;
+    });
+
+    return count ? wrap : null;
+  }
+
+  function buildLeadHighlights(lead) {
+    const hasQuote = Boolean(lead.pull_quote && lead.pull_quote.trim());
+    const hasStat = Boolean(lead.key_stat && lead.key_stat.trim());
+    const hasTakeaway = Boolean(lead.takeaway && lead.takeaway.trim());
+    if (!hasQuote && !hasStat && !hasTakeaway) return null;
+
+    const box = el("div", "lead-highlights");
+    if (hasQuote) {
+      const item = el("div");
+      item.appendChild(el("div", "lead-highlight-label", "Verified Quote"));
+      item.appendChild(el("blockquote", "lead-highlight-quote", `\u201C${lead.pull_quote}\u201D`));
+      if (lead.pull_quote_source) {
+        item.appendChild(el("div", "lead-highlight-source", `\u2014 ${lead.pull_quote_source}`));
+      }
+      box.appendChild(item);
+    }
+    if (hasStat) {
+      const item = el("div");
+      item.appendChild(el("div", "lead-highlight-label", "Key Statistic"));
+      item.appendChild(el("div", "lead-highlight-stat", lead.key_stat));
+      if (lead.key_stat_source) {
+        item.appendChild(el("div", "lead-highlight-source", `Source: ${lead.key_stat_source}`));
+      }
+      box.appendChild(item);
+    }
+    if (hasTakeaway) {
+      const item = el("div");
+      item.appendChild(el("div", "lead-highlight-label", "Editorial Takeaway"));
+      item.appendChild(el("div", "", lead.takeaway));
+      box.appendChild(item);
+    }
+    return box;
+  }
+
   function buildStoryCard(story, openModal) {
-    const card = el("article", "story-card");
+    const catClass = story.section ? `story-card cat-${story.section}` : "story-card";
+    const card = el("article", catClass);
     const figBtn = el("button", "headline-btn");
     figBtn.type = "button";
     figBtn.appendChild(buildFigure(story, "story-figure story-figure-card"));
@@ -124,6 +188,8 @@
     card.appendChild(figBtn);
 
     card.appendChild(buildMetaLine(story.source_name, story.published_ist));
+    const tags = buildEditorialTags(story);
+    if (tags) card.appendChild(tags);
     const h3 = el("h3");
     const titleBtn = el("button", "headline-btn", story.title);
     titleBtn.type = "button";
@@ -192,6 +258,8 @@
     leadEl.appendChild(leadFigBtn);
 
     leadEl.appendChild(buildMetaLine(lead.source_name, lead.published_ist));
+    const leadTags = buildEditorialTags(lead);
+    if (leadTags) leadEl.appendChild(leadTags);
     const h2 = el("h2");
     const leadTitleBtn = el("button", "headline-btn", lead.title);
     leadTitleBtn.type = "button";
@@ -201,6 +269,8 @@
     if (lead.has_summary && lead.excerpt && lead.excerpt !== "No source excerpt provided.") {
       leadEl.appendChild(el("p", "", lead.excerpt));
     }
+    const leadHighlights = buildLeadHighlights(lead);
+    if (leadHighlights) leadEl.appendChild(leadHighlights);
 
     const leadActions = el("div", "card-actions");
     const briefBtn = el("button", "read-link", "Read story brief");
@@ -239,6 +309,9 @@
       ["research", "section-research", "grid-research"],
       ["industry", "section-industry", "grid-industry"],
       ["developers", "section-developers", "grid-developers"],
+      ["policy", "section-policy", "grid-policy"],
+      ["infrastructure", "section-infrastructure", "grid-infrastructure"],
+      ["conversation", "section-conversation", "grid-conversation"],
       ["explainers", "section-explainers", "grid-explainers"],
     ];
 

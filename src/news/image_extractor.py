@@ -30,6 +30,7 @@ from urllib.parse import urljoin, urlsplit
 
 import requests
 
+from src.news.classifier import classify_article
 from src.storage import (
     DEFAULT_DB_PATH,
     get_cached_image,
@@ -73,6 +74,18 @@ FALLBACK_ASSETS: dict[str, tuple[str, str]] = {
     "policy": (
         "assets/fallbacks/policy.svg",
         "The Neural Times policy and safety illustration",
+    ),
+    "infrastructure": (
+        "assets/fallbacks/infrastructure.svg",
+        "The Neural Times infrastructure and compute illustration",
+    ),
+    "conversation": (
+        "assets/fallbacks/conversation.svg",
+        "The Neural Times community conversation illustration",
+    ),
+    "explainers": (
+        "assets/fallbacks/explainers.svg",
+        "The Neural Times AI explainer illustration",
     ),
     "default": (
         "assets/fallbacks/default.svg",
@@ -221,21 +234,11 @@ def validate_image_url(
 
 
 def infer_article_category(title: str | None, source_name: str | None = None) -> str:
-    """Deterministically pick a category for licensed local fallback art."""
-    src = (source_name or "").lower()
-    text = f"{title or ''} {source_name or ''}".lower()
-
-    if "arxiv" in src or any(k in text for k in ("paper", "study", "benchmark", "preprint", "research")):
-        return "research"
-    if any(k in text for k in ("policy", "regulation", "bill", "safety", "cryptograph", "guardrail", "law", "trump", "eu ")):
-        return "policy"
-    if "hugging face" in src or any(k in text for k in ("github", "sdk", "open-source", "open source", "developer", "cli", "repo", "api")):
-        return "developers"
-    if any(k in text for k in ("funding", "acquisition", "enterprise", "company", "revenue", "chip", "nvidia", "board", "startup")):
-        return "industry"
-    if any(k in text for k in ("model", "gpt", "gemini", "claude", "llama", "deepseek", "qwen", "mistral", "agent")):
-        return "models"
-    return "default"
+    """Deterministically pick one of the 8 V1 categories for local fallback art."""
+    if not (title or "").strip() and not (source_name or "").strip():
+        return "default"
+    result = classify_article(title or "", None, source_name=source_name or "")
+    return result.primary_category if result.primary_category in FALLBACK_ASSETS else "default"
 
 
 def build_fallback_image(

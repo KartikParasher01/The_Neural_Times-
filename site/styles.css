@@ -9,6 +9,14 @@
   --rule-strong: #1e1a17;
   --accent: #9e1b17;
   --accent-dark: #7a1411;
+  --cat-models: #6b5b7b;
+  --cat-research: #2c3e5a;
+  --cat-industry: #9e3a26;
+  --cat-developers: #2f5d46;
+  --cat-policy: #363636;
+  --cat-infrastructure: #4a6274;
+  --cat-conversation: #9c6b27;
+  --cat-explainers: #8a7964;
   --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -288,7 +296,7 @@ button:focus-visible {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 2px 30px;
+  gap: 2px 22px;
   border-top: 1px solid #1e1a17;
   padding: 12px 0;
 }
@@ -527,8 +535,101 @@ button:focus-visible {
 }
 
 .section-rule span {
-  border-left: 4px solid var(--accent);
+  border-left: 4px solid var(--cat-accent, var(--accent));
   padding-left: 10px;
+}
+
+/* Subtle muted category accents */
+.cat-models { --cat-accent: var(--cat-models); }
+.cat-research { --cat-accent: var(--cat-research); }
+.cat-industry { --cat-accent: var(--cat-industry); }
+.cat-developers { --cat-accent: var(--cat-developers); }
+.cat-policy { --cat-accent: var(--cat-policy); }
+.cat-infrastructure { --cat-accent: var(--cat-infrastructure); }
+.cat-conversation { --cat-accent: var(--cat-conversation); }
+.cat-explainers { --cat-accent: var(--cat-explainers); }
+
+.editorial-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0 0 8px;
+}
+
+.etag {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border: 1px solid var(--rule);
+  color: var(--ink-soft);
+  background: var(--paper-card);
+  line-height: 1.25;
+}
+
+.etag-format {
+  border-color: var(--cat-accent, var(--rule-strong));
+  color: var(--cat-accent, var(--ink));
+}
+
+.etag-region {
+  background: var(--paper-soft);
+  color: var(--muted);
+}
+
+.etag-kind {
+  background: #f3e8e6;
+  border-color: #c9a7a2;
+  color: #7a1411;
+}
+
+.etag-kind-discussion {
+  background: #f4efe4;
+  border-color: #ccb38b;
+  color: #7a521b;
+}
+
+.lead-highlights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  margin: 14px 0 16px;
+  padding: 14px 16px;
+  background: var(--paper-card);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent);
+}
+
+.lead-highlight-quote {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+
+.lead-highlight-stat {
+  font-family: var(--serif);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.15;
+}
+
+.lead-highlight-label {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.lead-highlight-source {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 4px;
 }
 
 .section-rule::after {

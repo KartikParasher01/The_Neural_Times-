@@ -267,10 +267,49 @@ def test_collect_all_skips_disabled_sources() -> None:
 
 def test_load_sources_validates_repo_config() -> None:
     sources = load_sources(Path("config/sources.json"))
-    assert len(sources) == 11
+    assert len(sources) == 59
     names = {s.source_name for s in sources}
     assert {"OpenAI", "Google DeepMind", "Hugging Face Blog", "arXiv cs.AI", "The Verge AI"}.issubset(names)
+    regions = {s.region for s in sources}
+    assert {"India", "China", "Europe", "United States", "Global"}.issubset(regions)
     assert all(s.enabled for s in sources)
+
+
+def test_parse_feed_caps_huge_archives_and_filters_non_ai_entries() -> None:
+    xml = b"""<?xml version="1.0" encoding="UTF-8"?>
+    <rss version="2.0">
+      <channel>
+        <title>Broad Tech</title>
+        <item>
+          <title>Play your vinyl records on an iPhone</title>
+          <link>https://example.com/vinyl</link>
+          <pubDate>Wed, 30 Dec 2026 10:00:00 +0000</pubDate>
+        </item>
+        <item>
+          <title>Old AI Model Release</title>
+          <link>https://example.com/old-ai</link>
+          <pubDate>Mon, 01 Dec 2025 10:00:00 +0000</pubDate>
+        </item>
+        <item>
+          <title>New LLM Benchmark Release</title>
+          <link>https://example.com/new-ai</link>
+          <pubDate>Thu, 31 Dec 2026 10:00:00 +0000</pubDate>
+        </item>
+      </channel>
+    </rss>"""
+    source = SourceConfig(
+        source_name="BroadTech",
+        source_type="rss",
+        url="https://example.com/rss.xml",
+        region="India",
+        requires_ai_filter=True,
+    )
+    result = parse_feed_entries(xml, source, fetched_at=FIXED_NOW, max_entries=2)
+    assert result.ok
+    assert result.skipped_irrelevant == 1
+    assert [d.title for d in result.documents] == ["New LLM Benchmark Release"]
+    assert "India" in result.documents[0].region_tags
+    assert result.documents[0].primary_category is not None
 
 
 def test_write_jsonl_round_trips_through_pydantic(tmp_path: Path) -> None:

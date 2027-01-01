@@ -22,6 +22,7 @@ import feedparser
 import requests
 from pydantic import ValidationError
 
+from src.news.classifier import classify_article
 from src.news.image_extractor import extract_rss_image
 from src.schemas import SourceConfig, SourceDocument
 
@@ -32,6 +33,7 @@ DEFAULT_TIMEOUT_SECONDS = 15
 DEFAULT_MAX_RETRIES = 2
 DEFAULT_BACKOFF_SECONDS = 1.0
 MAX_RETRY_AFTER_SECONDS = 10.0
+DEFAULT_MAX_ENTRIES_PER_SOURCE = 50
 RETRYABLE_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
 
 # Strip only known tracking parameters; preserve content-defining query params.
@@ -87,6 +89,7 @@ class SourceCollectionResult:
     skipped_invalid: int = 0
     skipped_duplicates: int = 0
     skipped_incremental: int = 0
+    skipped_irrelevant: int = 0
     not_modified: bool = False
     attempts: int = 0
     max_published_at: datetime | None = None
@@ -338,6 +341,7 @@ def parse_feed_entries(
     *,
     existing_ids: set[str] | None = None,
     watermark: datetime | None = None,
+    max_entries: int | None = DEFAULT_MAX_ENTRIES_PER_SOURCE,
 ) -> SourceCollectionResult:
     """Parse raw feed bytes into validated, deduplicated SourceDocuments.
 
@@ -384,6 +388,16 @@ def parse_feed_entries(
             len(entries),
             str(parsed.get("bozo_exception")),
         )
+
+    # Cap massive full-archive RSS feeds (e.g., 2,000+ entries) to the newest items.
+    if max_entries is not None and len(entries) > max_entries:
+        def _entry_sort_key(item: Mapping[str, Any]) -> tuple[int, float]:
+            dt = parse_published_at(item)
+            if dt is None:
+                return (1, 0.0)
+            return (0, -dt.timestamp())
+
+        entries = sorted(entries, key=_entry_sort_key)[:max_entries]
 
     for idx, entry in enumerate(entries, start=1):
         raw_link = entry.get("link")
@@ -446,6 +460,19 @@ def parse_feed_entries(
             result.skipped_incremental += 1
             continue
 
+        cls_result = classify_article(
+            title,
+            summary,
+            source_name=source.source_name,
+            category_hint=source.category_hint,
+            source_region=source.region,
+            requires_ai_filter=source.requires_ai_filter,
+        )
+        if not cls_result.is_relevant:
+            dedup_ids.add(article_id)
+            result.skipped_irrelevant += 1
+            continue
+
         rss_image = extract_rss_image(
             entry,
             article_url=raw_link.strip(),
@@ -472,6 +499,11 @@ def parse_feed_entries(
                 image_credit=rss_image.image_credit if rss_image else None,
                 image_license=rss_image.image_license if rss_image else None,
                 image_extraction_status="pending",
+                primary_category=cls_result.primary_category,
+                secondary_tags=cls_result.secondary_tags,
+                region_tags=cls_result.region_tags,
+                editorial_format=cls_result.editorial_format,
+                content_kind=cls_result.content_kind,
             )
         except ValidationError as exc:
             result.skipped_invalid += 1
@@ -500,6 +532,7 @@ def collect_source(
     etag: str | None = None,
     last_modified: str | None = None,
     max_retries: int = DEFAULT_MAX_RETRIES,
+    max_entries: int | None = DEFAULT_MAX_ENTRIES_PER_SOURCE,
 ) -> SourceCollectionResult:
     """Fetch and parse a single source, isolating network/parse errors."""
     run_time = fetched_at or datetime.now(timezone.utc)
@@ -542,6 +575,7 @@ def collect_source(
         seen_ids=seen_ids,
         existing_ids=existing_ids,
         watermark=watermark,
+        max_entries=max_entries,
     )
     result.attempts = fetch_result.attempts
     result.http_etag = fetch_result.etag
@@ -556,6 +590,7 @@ def collect_all(
     *,
     incremental_state: Mapping[str, Mapping[str, Any]] | None = None,
     max_retries: int = DEFAULT_MAX_RETRIES,
+    max_entries: int | None = DEFAULT_MAX_ENTRIES_PER_SOURCE,
 ) -> tuple[list[SourceDocument], list[SourceCollectionResult]]:
     """Collect from all configured sources with cross-source deduplication."""
     run_time = fetched_at or datetime.now(timezone.utc)
@@ -582,6 +617,7 @@ def collect_all(
             etag=state.get("etag"),
             last_modified=state.get("last_modified"),
             max_retries=max_retries,
+            max_entries=max_entries,
         )
         results.append(result)
         all_documents.extend(result.documents)
@@ -589,13 +625,14 @@ def collect_all(
         status = "not_modified" if result.not_modified else ("ok" if result.ok else "error")
         logger.info(
             "event=source_done source=%s status=%s attempts=%d fetched=%d valid=%d "
-            "incremental_skipped=%d invalid=%d duplicates=%d error=%r",
+            "incremental_skipped=%d irrelevant_skipped=%d invalid=%d duplicates=%d error=%r",
             result.source_name,
             status,
             result.attempts,
             result.fetched_entries,
             len(result.documents),
             result.skipped_incremental,
+            result.skipped_irrelevant,
             result.skipped_invalid,
             result.skipped_duplicates,
             result.error,

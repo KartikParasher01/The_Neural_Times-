@@ -201,3 +201,29 @@ def test_classify_v1_section_avoids_misclassifying_opinion_and_roundups() -> Non
         )
         == "developers"
     )
+
+
+def test_export_site_does_not_fabricate_lead_highlights_and_uses_category_fallback(
+    tmp_path: Path,
+) -> None:
+    db_path = tmp_path / "highlights.db"
+    save_documents(
+        [
+            _news_doc(
+                "https://example.com/gpu-clusters",
+                "Inside new AI GPU data center power demand",
+                source_name="The Next Platform",
+            )
+        ],
+        db_path=db_path,
+    )
+    json_path, _ = export_site(db_path=db_path, site_dir=tmp_path / "site", generated_at=T_NOW)
+    payload = json.loads(json_path.read_text(encoding="utf-8"))
+    story = payload["stories"][0]
+    assert story["section"] == "infrastructure"
+    assert story["image_url"] == "assets/fallbacks/infrastructure.svg"
+    assert story["image_extraction_status"] == "fallback"
+    assert story["pull_quote"] is None
+    assert story["key_stat"] is None
+    assert story["takeaway"] is None
+    assert payload["stats"]["category_counts"]["infrastructure"] == 1

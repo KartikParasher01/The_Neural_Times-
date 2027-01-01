@@ -1,68 +1,61 @@
 [
-  {
-    "source_name": "OpenAI",
-    "source_type": "rss",
-    "url": "https://openai.com/news/rss.xml",
-    "enabled": true
-  },
-  {
-    "source_name": "Google DeepMind",
-    "source_type": "rss",
-    "url": "https://deepmind.google/blog/rss.xml",
-    "enabled": true
-  },
-  {
-    "source_name": "Google AI Blog",
-    "source_type": "rss",
-    "url": "https://blog.google/technology/ai/rss/",
-    "enabled": true
-  },
-  {
-    "source_name": "Hugging Face Blog",
-    "source_type": "rss",
-    "url": "https://huggingface.co/blog/feed.xml",
-    "enabled": true
-  },
-  {
-    "source_name": "NVIDIA Blog",
-    "source_type": "rss",
-    "url": "https://blogs.nvidia.com/feed/",
-    "enabled": true
-  },
-  {
-    "source_name": "arXiv cs.AI",
-    "source_type": "rss",
-    "url": "https://rss.arxiv.org/rss/cs.AI",
-    "enabled": true
-  },
-  {
-    "source_name": "arXiv cs.LG",
-    "source_type": "rss",
-    "url": "https://rss.arxiv.org/rss/cs.LG",
-    "enabled": true
-  },
-  {
-    "source_name": "arXiv cs.CL",
-    "source_type": "rss",
-    "url": "https://rss.arxiv.org/rss/cs.CL",
-    "enabled": true
-  },
-  {
-    "source_name": "MIT Tech Review AI",
-    "source_type": "rss",
-    "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed/",
-    "enabled": true
-  },
-  {
-    "source_name": "TechCrunch AI",
-    "source_type": "rss",
-    "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
-    "enabled": true
-  },
-  {
-    "source_name": "The Verge AI",
-    "source_type": "rss",
-    "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
-    "enabled": true
-  }
+  {"source_name": "OpenAI", "source_type": "rss", "url": "https://openai.com/news/rss.xml", "enabled": true, "category_hint": "models", "credibility_tier": "primary", "region": "United States", "requires_ai_filter": false},
+  {"source_name": "Google AI Blog", "source_type": "rss", "url": "https://blog.google/technology/ai/rss/", "enabled": true, "category_hint": "models", "credibility_tier": "primary", "region": "United States", "requires_ai_filter": false},
+  {"source_name": "Google DeepMind", "source_type": "rss", "url": "https://deepmind.google/blog/rss.xml", "enabled": true, "category_hint": "research", "credibility_tier": "primary", "region": "United States", "requires_ai_filter": false},
+  {"source_name": "Google Research", "source_type": "rss", "url": "https://research.google/blog/rss/", "enabled": true, "category_hint": "research", "credibility_tier": "primary", "region": "United States", "requires_ai_filter": false},
+  {"source_name": "Microsoft Research", "source_type": "rss", "url": "https://www.microsoft.com/en-us/research/feed/", "enabled": true, "category_hint": "research", "credibility_tier": "primary", "region": "United States", "requires_ai_filter": false},
+  {"source_name": "Microsoft Official", "source_type": "rss", "url": "https://blogs.microsoft.com/feed/", "enabled": true, "category_hint": "industry", "credibility_tier": "primary", "region": "United States", "requires_ai_filter": true},
+  {"source_name": "Apple ML Research", "source_type": "rss", "url": "https://machinelearning.apple.com/rss.xml", "enabled": true, "category_hint": "research", "credibility_tier": "primary", "region": "United States", "requires_ai_filter": false},
+  {"source_name": "NVIDIA Blog", "source_type": "rss", "url": "https://blogs.nvidia.com/feed/", "enabled": true, "category_hint": "infrastructure", "credibility_tier": "primary", "region": "United States", "requires_ai_filter": false},
+  {"source_name": "NVIDIA Technical", "source_type": "rss", "url": "https://developer.nvidia.com/blog/feed/", "enabled": true, "category_hint": "infrastructure", "credibility_tier": "primary", "region": "United States", "requires_ai_filter": true},
+  {"source_name": "AWS Machine Learning", "source_type": "rss", "url": "https://aws.amazon.com/blogs/machine-learning/feed/", "enabled": true, "category_hint": "infrastructure", "credibility_tier": "primary", "region": "United States", "requires_ai_filter": false},
+  {"source_name": "Cloudflare Blog AI", "source_type": "rss", "url": "https://blog.cloudflare.com/tag/ai/rss/", "enabled": true, "category_hint": "infrastructure", "credibility_tier": "primary", "region": "United States", "requires_ai_filter": false},
+  {"source_name": "Hugging Face Blog", "source_type": "rss", "url": "https://huggingface.co/blog/feed.xml", "enabled": true, "category_hint": "developers", "credibility_tier": "primary", "region": "Europe", "requires_ai_filter": false},
+  {"source_name": "GitHub Blog AI", "source_type": "rss", "url": "https://github.blog/ai-and-ml/feed/", "enabled": true, "category_hint": "developers", "credibility_tier": "primary", "region": "United States", "requires_ai_filter": false},
+  {"source_name": "Ollama Blog", "source_type": "rss", "url": "https://ollama.com/blog/rss.xml", "enabled": true, "category_hint": "developers", "credibility_tier": "primary", "region": "Global", "requires_ai_filter": false},
+  {"source_name": "Anthropic Eng", "source_type": "rss", "url": "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_engineering.xml", "enabled": true, "category_hint": "developers", "credibility_tier": "community", "region": "United States", "requires_ai_filter": false},
+  {"source_name": "Weights & Biases", "source_type": "rss", "url": "https://wandb.ai/fully-connected/rss.xml", "enabled": true, "category_hint": "developers", "credibility_tier": "primary", "region": "United States", "requires_ai_filter": false},
+  {"source_name": "The Decoder", "source_type": "rss", "url": "https://the-decoder.com/feed/", "enabled": true, "category_hint": "models", "credibility_tier": "reputable_press", "region": "Europe", "requires_ai_filter": false},
+  {"source_name": "TechCrunch AI", "source_type": "rss", "url": "https://techcrunch.com/category/artificial-intelligence/feed/", "enabled": true, "category_hint": "industry", "credibility_tier": "reputable_press", "region": "United States", "requires_ai_filter": false},
+  {"source_name": "The Verge AI", "source_type": "rss", "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", "enabled": true, "category_hint": "industry", "credibility_tier": "reputable_press", "region": "United States", "requires_ai_filter": false},
+  {"source_name": "MIT Tech Review AI", "source_type": "rss", "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed/", "enabled": true, "category_hint": "research", "credibility_tier": "reputable_press", "region": "United States", "requires_ai_filter": false},
+  {"source_name": "Ars Technica AI", "source_type": "rss", "url": "https://arstechnica.com/tag/ai/feed/", "enabled": true, "category_hint": "policy", "credibility_tier": "reputable_press", "region": "United States", "requires_ai_filter": false},
+  {"source_name": "Wired AI", "source_type": "rss", "url": "https://www.wired.com/feed/tag/ai/latest/rss", "enabled": true, "category_hint": "industry", "credibility_tier": "reputable_press", "region": "United States", "requires_ai_filter": false},
+  {"source_name": "SiliconANGLE AI", "source_type": "rss", "url": "https://siliconangle.com/category/ai/feed/", "enabled": true, "category_hint": "industry", "credibility_tier": "reputable_press", "region": "United States", "requires_ai_filter": true},
+  {"source_name": "The Guardian AI", "source_type": "rss", "url": "https://www.theguardian.com/technology/artificialintelligenceai/rss", "enabled": true, "category_hint": "policy", "credibility_tier": "reputable_press", "region": "Europe", "requires_ai_filter": false},
+  {"source_name": "The Register AI", "source_type": "rss", "url": "https://www.theregister.com/software/ai_ml/headlines.atom", "enabled": true, "category_hint": "policy", "credibility_tier": "reputable_press", "region": "Europe", "requires_ai_filter": true},
+  {"source_name": "ZDNET AI", "source_type": "rss", "url": "https://www.zdnet.com/topic/artificial-intelligence/rss.xml", "enabled": true, "category_hint": "explainers", "credibility_tier": "reputable_press", "region": "United States", "requires_ai_filter": false},
+  {"source_name": "MarkTechPost", "source_type": "rss", "url": "https://www.marktechpost.com/feed/", "enabled": true, "category_hint": "research", "credibility_tier": "reputable_press", "region": "Global", "requires_ai_filter": false},
+  {"source_name": "InfoQ AI/ML", "source_type": "rss", "url": "https://feed.infoq.com/ai-ml-data-eng/news/", "enabled": true, "category_hint": "developers", "credibility_tier": "reputable_press", "region": "Global", "requires_ai_filter": false},
+  {"source_name": "IEEE Spectrum AI", "source_type": "rss", "url": "https://spectrum.ieee.org/feeds/topic/artificial-intelligence.rss", "enabled": true, "category_hint": "infrastructure", "credibility_tier": "reputable_press", "region": "Global", "requires_ai_filter": false},
+  {"source_name": "The Next Platform", "source_type": "rss", "url": "https://www.nextplatform.com/feed/", "enabled": true, "category_hint": "infrastructure", "credibility_tier": "reputable_press", "region": "Global", "requires_ai_filter": true},
+  {"source_name": "SemiEngineering", "source_type": "rss", "url": "https://semiengineering.com/feed/", "enabled": true, "category_hint": "infrastructure", "credibility_tier": "reputable_press", "region": "Global", "requires_ai_filter": true},
+  {"source_name": "Tom's Hardware", "source_type": "rss", "url": "https://www.tomshardware.com/feeds/all", "enabled": true, "category_hint": "infrastructure", "credibility_tier": "reputable_press", "region": "Global", "requires_ai_filter": true},
+  {"source_name": "The Robot Report", "source_type": "rss", "url": "https://www.therobotreport.com/feed/", "enabled": true, "category_hint": "industry", "credibility_tier": "reputable_press", "region": "Global", "requires_ai_filter": false},
+  {"source_name": "Analytics India Mag", "source_type": "rss", "url": "https://analyticsindiamag.com/feed/", "enabled": true, "category_hint": "industry", "credibility_tier": "reputable_press", "region": "India", "requires_ai_filter": true},
+  {"source_name": "Inc42", "source_type": "rss", "url": "https://inc42.com/feed/", "enabled": true, "category_hint": "industry", "credibility_tier": "reputable_press", "region": "India", "requires_ai_filter": true},
+  {"source_name": "MediaNama", "source_type": "rss", "url": "https://www.medianama.com/feed/", "enabled": true, "category_hint": "policy", "credibility_tier": "reputable_press", "region": "India", "requires_ai_filter": true},
+  {"source_name": "YourStory", "source_type": "rss", "url": "https://yourstory.com/feed", "enabled": true, "category_hint": "industry", "credibility_tier": "reputable_press", "region": "India", "requires_ai_filter": true},
+  {"source_name": "ET Tech", "source_type": "rss", "url": "https://economictimes.indiatimes.com/tech/rssfeeds/13357270.cms", "enabled": true, "category_hint": "industry", "credibility_tier": "reputable_press", "region": "India", "requires_ai_filter": true},
+  {"source_name": "SCMP Tech", "source_type": "rss", "url": "https://www.scmp.com/rss/36/feed", "enabled": true, "category_hint": "industry", "credibility_tier": "reputable_press", "region": "China", "requires_ai_filter": true},
+  {"source_name": "TechNode (China)", "source_type": "rss", "url": "https://technode.com/feed/", "enabled": true, "category_hint": "industry", "credibility_tier": "reputable_press", "region": "China", "requires_ai_filter": true},
+  {"source_name": "Sifted (Europe)", "source_type": "rss", "url": "https://sifted.eu/feed", "enabled": true, "category_hint": "industry", "credibility_tier": "reputable_press", "region": "Europe", "requires_ai_filter": true},
+  {"source_name": "EFF Deeplinks", "source_type": "rss", "url": "https://www.eff.org/rss/updates.xml", "enabled": true, "category_hint": "policy", "credibility_tier": "reputable_press", "region": "United States", "requires_ai_filter": true},
+  {"source_name": "TechPolicy.Press", "source_type": "rss", "url": "https://www.techpolicy.press/rss/feed.xml", "enabled": true, "category_hint": "policy", "credibility_tier": "reputable_press", "region": "Global", "requires_ai_filter": true},
+  {"source_name": "MIT News AI", "source_type": "rss", "url": "https://news.mit.edu/topic/mitartificial-intelligence2-rss.xml", "enabled": true, "category_hint": "research", "credibility_tier": "research", "region": "United States", "requires_ai_filter": false},
+  {"source_name": "Berkeley BAIR", "source_type": "rss", "url": "https://bair.berkeley.edu/blog/feed.xml", "enabled": true, "category_hint": "research", "credibility_tier": "research", "region": "United States", "requires_ai_filter": false},
+  {"source_name": "CMU ML Blog", "source_type": "rss", "url": "https://blog.ml.cmu.edu/feed/", "enabled": true, "category_hint": "research", "credibility_tier": "research", "region": "United States", "requires_ai_filter": false},
+  {"source_name": "arXiv cs.AI", "source_type": "rss", "url": "https://rss.arxiv.org/rss/cs.AI", "enabled": true, "category_hint": "research", "credibility_tier": "research", "region": "Global", "requires_ai_filter": false},
+  {"source_name": "arXiv cs.LG", "source_type": "rss", "url": "https://rss.arxiv.org/rss/cs.LG", "enabled": true, "category_hint": "research", "credibility_tier": "research", "region": "Global", "requires_ai_filter": false},
+  {"source_name": "arXiv cs.CL", "source_type": "rss", "url": "https://rss.arxiv.org/rss/cs.CL", "enabled": true, "category_hint": "research", "credibility_tier": "research", "region": "Global", "requires_ai_filter": false},
+  {"source_name": "arXiv cs.CV", "source_type": "rss", "url": "https://rss.arxiv.org/rss/cs.CV", "enabled": true, "category_hint": "research", "credibility_tier": "research", "region": "Global", "requires_ai_filter": false},
+  {"source_name": "arXiv cs.RO", "source_type": "rss", "url": "https://rss.arxiv.org/rss/cs.RO", "enabled": true, "category_hint": "industry", "credibility_tier": "research", "region": "Global", "requires_ai_filter": false},
+  {"source_name": "Simon Willison", "source_type": "rss", "url": "https://simonwillison.net/atom/everything/", "enabled": true, "category_hint": "developers", "credibility_tier": "community", "region": "Global", "requires_ai_filter": true},
+  {"source_name": "Sebastian Raschka", "source_type": "rss", "url": "https://magazine.sebastianraschka.com/feed", "enabled": true, "category_hint": "explainers", "credibility_tier": "research", "region": "United States", "requires_ai_filter": false},
+  {"source_name": "Interconnects", "source_type": "rss", "url": "https://www.interconnects.ai/feed", "enabled": true, "category_hint": "explainers", "credibility_tier": "community", "region": "United States", "requires_ai_filter": false},
+  {"source_name": "Import AI", "source_type": "rss", "url": "https://importai.substack.com/feed", "enabled": true, "category_hint": "explainers", "credibility_tier": "community", "region": "Global", "requires_ai_filter": false},
+  {"source_name": "Latent Space", "source_type": "rss", "url": "https://www.latent.space/feed", "enabled": true, "category_hint": "developers", "credibility_tier": "community", "region": "United States", "requires_ai_filter": false},
+  {"source_name": "The Gradient", "source_type": "rss", "url": "https://thegradient.pub/rss/", "enabled": true, "category_hint": "explainers", "credibility_tier": "research", "region": "Global", "requires_ai_filter": false},
+  {"source_name": "Hugging Face Papers", "source_type": "rss", "url": "https://papers.takara.ai/api/feed", "enabled": true, "category_hint": "research", "credibility_tier": "community", "region": "Global", "requires_ai_filter": false},
+  {"source_name": "Hacker News AI", "source_type": "rss", "url": "https://hnrss.org/frontpage?q=AI", "enabled": true, "category_hint": "conversation", "credibility_tier": "community", "region": "Global", "requires_ai_filter": false}
 ]

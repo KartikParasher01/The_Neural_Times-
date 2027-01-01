@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import sqlite3
+from collections import Counter
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
@@ -17,7 +18,9 @@ from typing import Any
 
 from src.developers.github_client import rank_repositories
 from src.models.catalog import attach_similar_models
+from src.news.classifier import CATEGORY_LABELS, classify_article
 from src.news.edition_preview import IST, format_ist, trim_excerpt
+from src.news.image_extractor import FALLBACK_ASSETS
 from src.storage import (
     DEFAULT_DB_PATH,
     count_repositories,
@@ -28,182 +31,137 @@ from src.storage import (
 )
 
 DEFAULT_SITE_DIR = Path("site")
-DEFAULT_STORY_LIMIT = 60
-DEFAULT_PER_SOURCE = 12
+DEFAULT_SOURCES_PATH = Path("config/sources.json")
+DEFAULT_STORY_LIMIT = 120
+DEFAULT_PER_SOURCE = 5
 DEFAULT_PAPER_LIMIT = 100
 DEFAULT_REPO_LIMIT = 20
 
 
+def _load_source_meta(config_path: Path = DEFAULT_SOURCES_PATH) -> dict[str, dict[str, Any]]:
+    """Load category/region/credibility metadata from config/sources.json."""
+    if not config_path.exists():
+        return {}
+    try:
+        items = json.loads(config_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    meta: dict[str, dict[str, Any]] = {}
+    if isinstance(items, list):
+        for item in items:
+            if isinstance(item, dict) and item.get("source_name"):
+                meta[str(item["source_name"])] = item
+    return meta
+
+
 def _classify_v1_section(title: str, source_name: str, summary: str | None) -> str:
-    """Deterministically map a source article to a V1 homepage news section.
+    """Deterministically map a source article to one of the 8 V1 categories."""
+    return classify_article(title, summary, source_name=source_name).primary_category
 
-    Matches primarily on the HEADLINE (plus source name) so stray brand mentions
-    buried in a summary do not misclassify essays or executive news as model releases.
-    """
-    src = (source_name or "").lower()
-    t = (title or "").lower()
-    u_src = src
 
-    if "arxiv" in u_src:
-        return "research"
+def _safe_json_list(raw: Any) -> list[str]:
+    if not raw or not isinstance(raw, str):
+        return []
+    try:
+        parsed = json.loads(raw)
+        return [str(x) for x in parsed] if isinstance(parsed, list) else []
+    except json.JSONDecodeError:
+        return []
 
-    # Clear executive/business/commentary signals stay out of Models/Developers.
-    is_opinion_or_roundup = any(
-        k in t
-        for k in (
-            "slop",
-            "scoops",
-            "favorite",
-            "graveyard",
-            "founder myth",
-            "power play",
-            "chief ai officer",
-            "painted a different picture",
-            "selling a sunny story",
-            "pop-ups",
-            "pulls yet another",
-            "code breach",
-            "code theft",
-            "fbi",
-        )
+
+def _row_to_story(
+    row: sqlite3.Row,
+    source_meta: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    source_name = str(row["source_name"])
+    s_meta = (source_meta or {}).get(source_name, {})
+    cls = classify_article(
+        str(row["title"]),
+        row["summary"],
+        source_name=source_name,
+        category_hint=s_meta.get("category_hint"),
+        source_region=str(s_meta.get("region") or "Global"),
+        requires_ai_filter=bool(s_meta.get("requires_ai_filter", False)),
     )
-    if is_opinion_or_roundup:
-        return "industry"
-
-    # Explainers, essays, reviews, and Q&As.
-    if any(
-        k in t
-        for k in (
-            "book review",
-            "future shock",
-            "guide to ",
-            "how to ",
-            "questions, answered",
-            "explainer",
-            "what is ",
-            "why biologists",
-            "tips and prompts",
-            "biggest announcements",
-            "latest ai news we announced",
-        )
-    ):
-        return "explainers"
-
-    # Research developments & safety studies.
-    if any(
-        k in t
-        for k in (
-            "study finds",
-            "study:",
-            "research",
-            "paper",
-            "benchmark",
-            "math that even experts",
-            "cryptanalysis",
-            "safeguards",
-            "safety cases",
-            "alignment",
-            "agent behavior",
-            "sonnet for another machine",
-            "science:",
-            "experiment",
-        )
-    ):
-        return "research"
-
-    # Developer tooling, open-source releases, SDKs, Hugging Face technical posts.
-    if "hugging face" in u_src or any(
-        k in t
-        for k in (
-            "github",
-            "open-source",
-            "open source",
-            "sdk",
-            "cli",
-            "agentic",
-            "microduck",
-            "drafter",
-            "resource discovery",
-            "developer",
-            "omniverse",
-            "framework",
-            "api ",
-        )
-    ):
-        return "developers"
-
-    # Genuine model releases / launches / weights.
-    has_release_verb = any(
-        k in t
-        for k in (
-            "introducing",
-            "launches",
-            "launch",
-            "releases",
-            "release",
-            "announcing",
-            "preview",
-            "open-weight",
-            "open weight",
-            "weights",
-            "checkpoint",
-            "faster ",
-            "new chatgpt",
-            "voyager",
-            "os3",
-            "rebirth",
-            "animating worlds",
-        )
+    keys = set(row.keys())
+    primary_category = (
+        row["primary_category"]
+        if "primary_category" in keys and row["primary_category"] in CATEGORY_LABELS
+        else cls.primary_category
     )
-    has_model_noun = any(
-        k in t
-        for k in (
-            "model",
-            "gpt",
-            "claude",
-            "gemini",
-            "llama",
-            "deepseek",
-            "qwen",
-            "mistral",
-            "chatgpt",
-            "lfm",
-            "sora",
-            "veo",
-            "whisper",
-            "robot",
-            "r1",
-        )
+    secondary_tags = (
+        _safe_json_list(row["secondary_tags_json"])
+        if "secondary_tags_json" in keys and row["secondary_tags_json"]
+        else cls.secondary_tags
     )
-    if has_release_verb and has_model_noun:
-        return "models"
+    region_tags = (
+        _safe_json_list(row["region_tags_json"])
+        if "region_tags_json" in keys and row["region_tags_json"]
+        else cls.region_tags
+    )
+    editorial_format = (
+        row["editorial_format"]
+        if "editorial_format" in keys and row["editorial_format"]
+        else cls.editorial_format
+    )
+    content_kind = (
+        row["content_kind"]
+        if "content_kind" in keys and row["content_kind"]
+        else cls.content_kind
+    )
 
-    return "industry"
-
-
-def _row_to_story(row: sqlite3.Row) -> dict[str, Any]:
     raw_status = row["image_extraction_status"] or "fallback"
     has_real_image = raw_status == "extracted" and bool(row["image_url"])
+    fallback_url, fallback_alt = FALLBACK_ASSETS.get(
+        primary_category, FALLBACK_ASSETS["default"]
+    )
+    # Never fabricate quotes, stats, or takeaways — pass DB values or None verbatim.
+    pull_quote = row["pull_quote"] if "pull_quote" in keys and row["pull_quote"] else None
+    pull_quote_source = (
+        row["pull_quote_source"]
+        if "pull_quote_source" in keys and row["pull_quote_source"]
+        else None
+    )
+    key_stat = row["key_stat"] if "key_stat" in keys and row["key_stat"] else None
+    key_stat_source = (
+        row["key_stat_source"]
+        if "key_stat_source" in keys and row["key_stat_source"]
+        else None
+    )
+    takeaway = row["takeaway"] if "takeaway" in keys and row["takeaway"] else None
+
     return {
         "article_id": row["article_id"],
         "title": row["title"],
         "excerpt": trim_excerpt(row["summary"], max_chars=240),
         "summary_full": trim_excerpt(row["summary"], max_chars=900),
         "has_summary": bool(row["summary"] and str(row["summary"]).strip()),
-        "source_name": str(row["source_name"]),
+        "source_name": source_name,
         "source_type": row["source_type"],
         "source_url": row["source_url"],
+        "credibility_tier": s_meta.get("credibility_tier", "reputable_press"),
         "published_at": row["published_at"],
         "published_ist": format_ist(row["published_at"]),
         "fetched_at": row["fetched_at"],
-        "section": _classify_v1_section(str(row["title"]), str(row["source_name"]), row["summary"]),
-        "image_url": row["image_url"] if has_real_image else (row["image_url"] or "assets/fallbacks/default.svg"),
-        "image_alt": row["image_alt"] or row["title"],
-        "image_source": row["image_source"] or "fallback_default",
-        "image_credit": row["image_credit"] or "The Neural Times",
+        "section": primary_category,
+        "category_label": CATEGORY_LABELS.get(primary_category, "Industry"),
+        "secondary_tags": secondary_tags,
+        "region_tags": region_tags,
+        "editorial_format": editorial_format,
+        "content_kind": content_kind,
+        "is_ai_relevant": cls.is_relevant,
+        "image_url": row["image_url"] if has_real_image else fallback_url,
+        "image_alt": row["image_alt"] or (row["title"] if has_real_image else fallback_alt),
+        "image_source": row["image_source"] or f"fallback_{primary_category}",
+        "image_credit": (row["image_credit"] or source_name) if has_real_image else "The Neural Times",
         "image_license": row["image_license"] or "Original local SVG (The Neural Times — CC0)",
         "image_extraction_status": "extracted" if has_real_image else "fallback",
         "has_extracted_image": has_real_image,
+        "pull_quote": pull_quote,
+        "pull_quote_source": pull_quote_source,
+        "key_stat": key_stat,
+        "key_stat_source": key_stat_source,
+        "takeaway": takeaway,
     }
 
 
@@ -258,7 +216,17 @@ def select_site_stories(
                 image_source,
                 image_credit,
                 image_license,
-                image_extraction_status
+                image_extraction_status,
+                primary_category,
+                secondary_tags_json,
+                region_tags_json,
+                editorial_format,
+                content_kind,
+                pull_quote,
+                pull_quote_source,
+                key_stat,
+                key_stat_source,
+                takeaway
             FROM source_documents
             {where_sql}
             ORDER BY
@@ -268,6 +236,7 @@ def select_site_stories(
             """
         ).fetchall()
 
+    source_meta = _load_source_meta()
     selected: list[dict[str, Any]] = []
     counts_by_source: dict[str, int] = {}
 
@@ -275,12 +244,28 @@ def select_site_stories(
         source_name = str(row["source_name"])
         if counts_by_source.get(source_name, 0) >= per_source:
             continue
+        story = _row_to_story(row, source_meta=source_meta)
+        if not story["is_ai_relevant"]:
+            continue
         counts_by_source[source_name] = counts_by_source.get(source_name, 0) + 1
-        selected.append(_row_to_story(row))
+        selected.append(story)
         if len(selected) >= limit:
             break
 
-    return selected, int(stats_row["total_docs"]), int(stats_row["total_sources"])
+    # Apply light publisher diversity across the top 15 front-page slots (max 2 per publisher).
+    front_page: list[dict[str, Any]] = []
+    overflow: list[dict[str, Any]] = []
+    front_counts: dict[str, int] = {}
+    for story in selected:
+        src = story["source_name"]
+        if len(front_page) < 15 and front_counts.get(src, 0) < 2:
+            front_page.append(story)
+            front_counts[src] = front_counts.get(src, 0) + 1
+        else:
+            overflow.append(story)
+    balanced = front_page + overflow
+
+    return balanced, int(stats_row["total_docs"]), int(stats_row["total_sources"])
 
 
 def select_research_briefs(
@@ -297,7 +282,10 @@ def select_research_briefs(
             SELECT
                 article_id, title, summary, source_name, source_type,
                 source_url, published_at, fetched_at, image_url, image_alt,
-                image_source, image_credit, image_license, image_extraction_status
+                image_source, image_credit, image_license, image_extraction_status,
+                primary_category, secondary_tags_json, region_tags_json,
+                editorial_format, content_kind, pull_quote, pull_quote_source,
+                key_stat, key_stat_source, takeaway
             FROM source_documents
             WHERE LOWER(source_name) LIKE '%arxiv%'
             ORDER BY
@@ -308,7 +296,8 @@ def select_research_briefs(
             """,
             (limit,),
         ).fetchall()
-    return [_row_to_story(row) for row in rows]
+    source_meta = _load_source_meta()
+    return [_row_to_story(row, source_meta=source_meta) for row in rows]
 
 
 def build_site_payload(
@@ -333,10 +322,21 @@ def build_site_payload(
     )
     research_briefs = select_research_briefs(db_path=db_path, limit=6)
 
-    # Ensure lead story prefers a fresh article with a real verified editorial image.
-    extracted_stories = [s for s in stories if s["has_extracted_image"]]
-    if extracted_stories and not stories[0]["has_extracted_image"]:
-        lead = extracted_stories[0]
+    # Ensure lead story prefers a fresh news article (not a podcast episode) with a real image.
+    def _is_lead_eligible(story: dict[str, Any]) -> bool:
+        tl = story["title"].lower()
+        return (
+            story["has_extracted_image"]
+            and "episode " not in tl
+            and "podcast" not in tl
+            and "spambots" not in tl
+        )
+
+    lead_candidates = [s for s in stories if _is_lead_eligible(s)]
+    if not lead_candidates:
+        lead_candidates = [s for s in stories if s["has_extracted_image"]]
+    if lead_candidates and lead_candidates[0]["article_id"] != stories[0]["article_id"]:
+        lead = lead_candidates[0]
         stories = [lead] + [s for s in stories if s["article_id"] != lead["article_id"]]
 
     raw_papers = search_papers(limit=paper_limit, db_path=db_path)
@@ -376,6 +376,10 @@ def build_site_payload(
     models_sample_count = sum(1 for m in models if m.get("data_status") == "sample")
     models_countries = len({m["country"] for m in models}) if models else 0
 
+    category_counts = dict(Counter(s["section"] for s in stories))
+    region_counts = dict(Counter(r for s in stories for r in (s.get("region_tags") or [])))
+    format_counts = dict(Counter(s.get("editorial_format") or "News Brief" for s in stories))
+
     return {
         "edition": {
             "generated_at_utc": run_time.isoformat(),
@@ -387,6 +391,9 @@ def build_site_payload(
             "news_documents_total": total_news_docs,
             "news_sources_active": news_sources_count,
             "stories_displayed": len(stories),
+            "category_counts": category_counts,
+            "region_counts": region_counts,
+            "format_counts": format_counts,
             "papers_total": len(papers),
             "papers_foundational": foundational_count,
             "repos_total": repos_total,

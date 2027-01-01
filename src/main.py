@@ -41,7 +41,7 @@ def run_pipeline(
     db_path: Path = DEFAULT_DB_PATH,
     *,
     incremental: bool = True,
-    image_limit: int = 25,
+    image_limit: int = 40,
 ) -> int:
     """Run one incremental RSS collection pass with source_health tracking.
 
@@ -86,6 +86,7 @@ def run_pipeline(
     total_invalid = sum(r.skipped_invalid for r in results)
     total_duplicates = sum(r.skipped_duplicates for r in results)
     total_incremental = sum(r.skipped_incremental for r in results)
+    total_irrelevant = sum(r.skipped_irrelevant for r in results)
     succeeded = sum(1 for r in results if r.ok)
     failed = len(results) - succeeded
 
@@ -130,7 +131,7 @@ def run_pipeline(
 
     logger.info(
         "event=run_complete run_id=%d sources_ok=%d sources_failed=%d valid=%d "
-        "inserted_new=%d already_seen=%d incremental_skipped=%d invalid=%d "
+        "inserted_new=%d already_seen=%d incremental_skipped=%d irrelevant_skipped=%d invalid=%d "
         "duplicates=%d images_extracted=%d images_fallback=%d output=%s db=%s",
         run_id,
         succeeded,
@@ -139,6 +140,7 @@ def run_pipeline(
         inserted_new,
         already_seen,
         total_incremental,
+        total_irrelevant,
         total_invalid,
         total_duplicates,
         image_counts.get("extracted", 0),

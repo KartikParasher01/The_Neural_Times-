@@ -39,7 +39,17 @@ CREATE TABLE IF NOT EXISTS source_documents (
     image_credit TEXT,
     image_license TEXT,
     image_extraction_status TEXT NOT NULL DEFAULT 'pending',
-    image_usage_eligibility TEXT NOT NULL DEFAULT 'pending'
+    image_usage_eligibility TEXT NOT NULL DEFAULT 'pending',
+    primary_category TEXT,
+    secondary_tags_json TEXT,
+    region_tags_json TEXT,
+    editorial_format TEXT,
+    content_kind TEXT NOT NULL DEFAULT 'fact',
+    pull_quote TEXT,
+    pull_quote_source TEXT,
+    key_stat TEXT,
+    key_stat_source TEXT,
+    takeaway TEXT
 );
 
 CREATE TABLE IF NOT EXISTS image_cache (
@@ -177,6 +187,16 @@ _SOURCE_IMAGE_COLUMNS = (
     ("image_license", "TEXT"),
     ("image_extraction_status", "TEXT NOT NULL DEFAULT 'pending'"),
     ("image_usage_eligibility", "TEXT NOT NULL DEFAULT 'pending'"),
+    ("primary_category", "TEXT"),
+    ("secondary_tags_json", "TEXT"),
+    ("region_tags_json", "TEXT"),
+    ("editorial_format", "TEXT"),
+    ("content_kind", "TEXT NOT NULL DEFAULT 'fact'"),
+    ("pull_quote", "TEXT"),
+    ("pull_quote_source", "TEXT"),
+    ("key_stat", "TEXT"),
+    ("key_stat_source", "TEXT"),
+    ("takeaway", "TEXT"),
 )
 
 
@@ -268,9 +288,12 @@ def save_documents(
                 fetched_iso = doc.fetched_at.astimezone(timezone.utc).isoformat()
 
                 exists = conn.execute(
-                    "SELECT image_url, image_extraction_status FROM source_documents WHERE article_id = ?",
+                    "SELECT image_url, image_extraction_status, primary_category FROM source_documents WHERE article_id = ?",
                     (doc.article_id,),
                 ).fetchone()
+
+                secondary_json = json.dumps(doc.secondary_tags, ensure_ascii=False)
+                region_json = json.dumps(doc.region_tags, ensure_ascii=False)
 
                 if exists is None:
                     conn.execute(
@@ -280,8 +303,10 @@ def save_documents(
                             source_url, canonical_url, published_at, fetched_at,
                             last_seen_at, author, external_id,
                             image_url, image_alt, image_source, image_credit,
-                            image_license, image_extraction_status
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            image_license, image_extraction_status,
+                            primary_category, secondary_tags_json, region_tags_json,
+                            editorial_format, content_kind
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """,
                         (
                             doc.article_id,
@@ -302,11 +327,16 @@ def save_documents(
                             doc.image_credit,
                             doc.image_license,
                             doc.image_extraction_status,
+                            doc.primary_category,
+                            secondary_json,
+                            region_json,
+                            doc.editorial_format,
+                            doc.content_kind,
                         ),
                     )
                     inserted_new += 1
                 else:
-                    existing_img_url, existing_status = exists
+                    existing_img_url, existing_status, existing_cat = exists
                     if (
                         not existing_img_url
                         and existing_status in {None, "", "pending"}
@@ -321,7 +351,12 @@ def save_documents(
                                 image_source = ?,
                                 image_credit = ?,
                                 image_license = ?,
-                                image_extraction_status = ?
+                                image_extraction_status = ?,
+                                primary_category = COALESCE(primary_category, ?),
+                                secondary_tags_json = COALESCE(secondary_tags_json, ?),
+                                region_tags_json = COALESCE(region_tags_json, ?),
+                                editorial_format = COALESCE(editorial_format, ?),
+                                content_kind = ?
                             WHERE article_id = ?
                             """,
                             (
@@ -332,6 +367,33 @@ def save_documents(
                                 doc.image_credit,
                                 doc.image_license,
                                 doc.image_extraction_status,
+                                doc.primary_category,
+                                secondary_json,
+                                region_json,
+                                doc.editorial_format,
+                                doc.content_kind,
+                                doc.article_id,
+                            ),
+                        )
+                    elif existing_cat is None and doc.primary_category is not None:
+                        conn.execute(
+                            """
+                            UPDATE source_documents SET
+                                last_seen_at = ?,
+                                primary_category = ?,
+                                secondary_tags_json = ?,
+                                region_tags_json = ?,
+                                editorial_format = ?,
+                                content_kind = ?
+                            WHERE article_id = ?
+                            """,
+                            (
+                                fetched_iso,
+                                doc.primary_category,
+                                secondary_json,
+                                region_json,
+                                doc.editorial_format,
+                                doc.content_kind,
                                 doc.article_id,
                             ),
                         )

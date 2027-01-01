@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Explainers editorial illustration">
+  <rect width="800" height="450" fill="#f2ece2"/>
+  <rect x="24" y="24" width="752" height="402" fill="none" stroke="#cfc5b4" stroke-width="1.5"/>
+  <g stroke="#8a7964" stroke-width="2" fill="#fffdf8">
+    <rect x="220" y="106" width="180" height="206"/><rect x="400" y="106" width="180" height="206"/>
+  </g>
+  <g stroke="#8a7964" stroke-width="1.8" opacity="0.45">
+    <line x1="248" y1="146" x2="372" y2="146"/><line x1="248" y1="176" x2="372" y2="176"/>
+    <line x1="248" y1="206" x2="344" y2="206"/><line x1="248" y1="246" x2="372" y2="246"/>
+    <line x1="428" y1="146" x2="552" y2="146"/><line x1="428" y1="176" x2="552" y2="176"/>
+    <line x1="428" y1="206" x2="520" y2="206"/><line x1="428" y1="246" x2="552" y2="246"/>
+  </g>
+  <rect x="265" y="346" width="270" height="36" fill="#fffdf8" stroke="#8a7964" stroke-width="1.5"/>
+  <text x="400" y="369" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="700" letter-spacing="3.5" fill="#635645">EXPLAINERS</text>
+</svg>

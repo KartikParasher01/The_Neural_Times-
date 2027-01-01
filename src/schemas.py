@@ -14,6 +14,10 @@ class SourceConfig(BaseModel):
     source_type: Literal["rss"]
     url: HttpUrl
     enabled: bool = True
+    category_hint: str | None = None
+    credibility_tier: Literal["primary", "reputable_press", "research", "community"] = "reputable_press"
+    region: Literal["India", "China", "United States", "Europe", "Asia-Pacific", "Global"] = "Global"
+    requires_ai_filter: bool = False
 
     @field_validator("source_name")
     @classmethod
@@ -56,6 +60,11 @@ class SourceDocument(BaseModel):
     image_usage_eligibility: Literal[
         "pending", "eligible_editorial_link", "fallback_cc0", "ineligible"
     ] = "pending"
+    primary_category: str | None = None
+    secondary_tags: list[str] = Field(default_factory=list)
+    region_tags: list[str] = Field(default_factory=list)
+    editorial_format: str | None = None
+    content_kind: Literal["fact", "opinion", "rumour", "discussion"] = "fact"
 
     @field_validator("article_id", "title", "source_name", "source_type")
     @classmethod

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Infrastructure editorial illustration">
+  <rect width="800" height="450" fill="#e9eef1"/>
+  <rect x="24" y="24" width="752" height="402" fill="none" stroke="#bcc7cf" stroke-width="1.5"/>
+  <g stroke="#4a6274" stroke-width="2" fill="#fffdf8">
+    <rect x="220" y="102" width="360" height="58"/><rect x="220" y="176" width="360" height="58"/><rect x="220" y="250" width="360" height="58"/>
+  </g>
+  <g fill="#4a6274">
+    <circle cx="256" cy="131" r="6"/><circle cx="280" cy="131" r="6"/><rect x="460" y="125" width="90" height="12" opacity="0.3"/>
+    <circle cx="256" cy="205" r="6"/><circle cx="280" cy="205" r="6"/><rect x="460" y="199" width="90" height="12" opacity="0.5"/>
+    <circle cx="256" cy="279" r="6"/><circle cx="280" cy="279" r="6"/><rect x="460" y="273" width="90" height="12" opacity="0.7"/>
+  </g>
+  <rect x="250" y="346" width="300" height="36" fill="#fffdf8" stroke="#4a6274" stroke-width="1.5"/>
+  <text x="400" y="369" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="700" letter-spacing="3" fill="#354958">INFRASTRUCTURE</text>
+</svg>

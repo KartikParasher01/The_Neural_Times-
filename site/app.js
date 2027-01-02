@@ -12,9 +12,9 @@
   }
 
   function safeImageSrc(raw) {
-    const fallback = "assets/fallbacks/default.svg?v=11";
+    const fallback = "assets/fallbacks/default.svg?v=12";
     if (typeof raw !== "string" || !raw.trim()) return fallback;
-    if (raw.startsWith("assets/")) return raw.includes("?") ? raw : `${raw}?v=11`;
+    if (raw.startsWith("assets/")) return raw.includes("?") ? raw : `${raw}?v=12`;
     return safeHttpUrl(raw) || fallback;
   }
 
@@ -52,7 +52,7 @@
     img.addEventListener("error", () => {
       if (img.dataset.fallbackApplied) return;
       img.dataset.fallbackApplied = "1";
-      img.src = "assets/fallbacks/default.svg?v=11";
+      img.src = "assets/fallbacks/default.svg?v=12";
     });
     figure.appendChild(img);
 
@@ -529,12 +529,12 @@
     const loader = document.getElementById("page-loader");
     if (!loader || loader.classList.contains("is-done")) return;
     const elapsed = Date.now() - startTime;
-    const waitMs = Math.max(0, 450 - elapsed);
+    const waitMs = Math.max(0, 900 - elapsed);
     window.setTimeout(() => {
       loader.classList.add("is-done");
       window.setTimeout(() => {
         loader.hidden = true;
-      }, 380);
+      }, 480);
     }, waitMs);
   }
 

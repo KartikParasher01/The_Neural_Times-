@@ -110,7 +110,6 @@ def _detect_content_kind(title: str, source_name: str) -> str:
             "i’m ready to",
             "why i ",
             "founder myth",
-            "stupid",
             "favorite scoops",
             "book review",
             "future shock",

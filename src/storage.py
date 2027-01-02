@@ -171,6 +171,28 @@ CREATE TABLE IF NOT EXISTS model_versions (
     payload_json TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS events (
+    event_id TEXT PRIMARY KEY,
+    representative_article_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    primary_category TEXT,
+    source_count INTEGER NOT NULL DEFAULT 1,
+    editorial_score REAL NOT NULL DEFAULT 0.0,
+    score_breakdown_json TEXT,
+    first_published_at TEXT,
+    latest_published_at TEXT,
+    clustered_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS event_documents (
+    event_id TEXT NOT NULL,
+    article_id TEXT NOT NULL,
+    is_representative INTEGER NOT NULL DEFAULT 0,
+    similarity REAL NOT NULL DEFAULT 1.0,
+    PRIMARY KEY (event_id, article_id),
+    FOREIGN KEY (event_id) REFERENCES events(event_id)
+);
 """
 
 
@@ -1349,3 +1371,82 @@ def get_source_watermark(
     iso = raw[:-1] + "+00:00" if raw.endswith("Z") else raw
     dt = datetime.fromisoformat(iso)
     return dt.astimezone(timezone.utc) if dt.tzinfo is not None else None
+
+
+def save_event_clusters(
+    clusters: list[Any],
+    db_path: Path = DEFAULT_DB_PATH,
+    *,
+    clustered_at: datetime | None = None,
+) -> tuple[int, int]:
+    """Persist computed event clusters cleanly, returning (events_saved, links_saved)."""
+    init_db(db_path)
+    now_iso = (clustered_at or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat()
+    events_saved = 0
+    links_saved = 0
+
+    with closing(_connect(db_path)) as conn:
+        with conn:
+            conn.execute("DELETE FROM event_documents")
+            conn.execute("DELETE FROM events")
+            for cluster in clusters:
+                rep = cluster.representative
+                rep_id = str(rep["article_id"])
+                pub_dates = [
+                    str(m["published_at"])
+                    for m in cluster.members
+                    if m.get("published_at")
+                ]
+                first_pub = min(pub_dates) if pub_dates else None
+                latest_pub = max(pub_dates) if pub_dates else None
+                breakdown_json = json.dumps(cluster.score_breakdown, ensure_ascii=False)
+
+                conn.execute(
+                    """
+                    INSERT INTO events (
+                        event_id, representative_article_id, title, primary_category,
+                        source_count, editorial_score, score_breakdown_json,
+                        first_published_at, latest_published_at, clustered_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        cluster.event_id,
+                        rep_id,
+                        str(rep["title"]),
+                        rep.get("section"),
+                        cluster.source_count,
+                        float(cluster.editorial_score),
+                        breakdown_json,
+                        first_pub,
+                        latest_pub,
+                        now_iso,
+                    ),
+                )
+                events_saved += 1
+
+                for member in cluster.members:
+                    m_id = str(member["article_id"])
+                    conn.execute(
+                        """
+                        INSERT OR REPLACE INTO event_documents (
+                            event_id, article_id, is_representative, similarity
+                        ) VALUES (?, ?, ?, ?)
+                        """,
+                        (
+                            cluster.event_id,
+                            m_id,
+                            1 if m_id == rep_id else 0,
+                            float(cluster.similarities.get(m_id, 1.0)),
+                        ),
+                    )
+                    links_saved += 1
+
+    return events_saved, links_saved
+
+
+def count_events(db_path: Path = DEFAULT_DB_PATH) -> int:
+    """Return total active event clusters stored in events."""
+    init_db(db_path)
+    with closing(_connect(db_path)) as conn:
+        row = conn.execute("SELECT COUNT(*) FROM events").fetchone()
+        return int(row[0])

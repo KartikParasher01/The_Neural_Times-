@@ -12,9 +12,9 @@
   }
 
   function safeImageSrc(raw) {
-    const fallback = "assets/fallbacks/default.svg?v=7";
+    const fallback = "assets/fallbacks/default.svg?v=8";
     if (typeof raw !== "string" || !raw.trim()) return fallback;
-    if (raw.startsWith("assets/")) return raw.includes("?") ? raw : `${raw}?v=7`;
+    if (raw.startsWith("assets/")) return raw.includes("?") ? raw : `${raw}?v=8`;
     return safeHttpUrl(raw) || fallback;
   }
 
@@ -52,7 +52,7 @@
     img.addEventListener("error", () => {
       if (img.dataset.fallbackApplied) return;
       img.dataset.fallbackApplied = "1";
-      img.src = "assets/fallbacks/default.svg?v=7";
+      img.src = "assets/fallbacks/default.svg?v=8";
     });
     figure.appendChild(img);
 
@@ -97,6 +97,22 @@
       body.appendChild(
         extLink(`Read full article at ${story.source_name} \u2197`, story.source_url, "modal-source-btn")
       );
+      const supporting = Array.isArray(story.supporting_sources) ? story.supporting_sources : [];
+      if (supporting.length) {
+        const supWrap = el("div", "modal-supporting");
+        supWrap.appendChild(
+          el("h3", "modal-supporting-heading", `Also covered by ${supporting.length} other source${supporting.length === 1 ? "" : "s"}`)
+        );
+        const supList = el("ul", "modal-supporting-list");
+        supporting.forEach((srcItem) => {
+          const li = el("li");
+          li.appendChild(el("span", "modal-supporting-src", srcItem.source_name));
+          li.appendChild(extLink(srcItem.title, srcItem.source_url));
+          supList.appendChild(li);
+        });
+        supWrap.appendChild(supList);
+        body.appendChild(supWrap);
+      }
       const prov = el("p", "modal-provenance");
       prov.textContent =
         `Published: ${story.published_ist} · Source link verified from RSS · ` +
@@ -120,6 +136,11 @@
   function buildEditorialTags(story) {
     const wrap = el("div", "editorial-tags");
     let count = 0;
+
+    if (story.source_count && story.source_count >= 2) {
+      wrap.appendChild(el("span", "etag etag-sources", `${story.source_count} sources`));
+      count += 1;
+    }
 
     if (story.content_kind && story.content_kind !== "fact") {
       const kindCls =
@@ -350,8 +371,9 @@
     const items = [
       ["Edition updated:", edition.generated_at_ist],
       ["Active news sources:", String(stats.news_sources_active || 0)],
+      ["Multi-source stories:", String(stats.multi_source_events || 0)],
       ["Archived articles:", (stats.news_documents_total || 0).toLocaleString()],
-      ["Pipeline mode:", "Source-linked RSS (no LLM summaries yet)"],
+      ["Pipeline mode:", "Clustered & ranked RSS (no LLM summaries yet)"],
     ];
     items.forEach(([lbl, val]) => {
       const span = el("span");

@@ -590,6 +590,52 @@ button:focus-visible {
   color: #7a521b;
 }
 
+.etag-sources {
+  background: #eef2f5;
+  border-color: #9eb0bf;
+  color: #2c3e5a;
+}
+
+.modal-supporting {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+
+.modal-supporting-heading {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+
+.modal-supporting-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.modal-supporting-list li {
+  padding: 6px 0;
+  border-bottom: 1px dotted var(--rule);
+  font-size: 0.88rem;
+}
+
+.modal-supporting-list li:last-child {
+  border-bottom: 0;
+}
+
+.modal-supporting-src {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-right: 8px;
+}
+
 .lead-highlights {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));

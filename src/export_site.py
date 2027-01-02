@@ -19,6 +19,7 @@ from typing import Any
 from src.developers.github_client import rank_repositories
 from src.models.catalog import attach_similar_models
 from src.news.classifier import CATEGORY_LABELS, classify_article
+from src.news.clustering import EventCluster, cluster_articles, rank_event_clusters
 from src.news.edition_preview import IST, format_ist, trim_excerpt
 from src.news.image_extractor import FALLBACK_ASSETS
 from src.storage import (
@@ -27,6 +28,7 @@ from src.storage import (
     init_db,
     list_models,
     list_repositories_with_snapshots,
+    save_event_clusters,
     search_papers,
 )
 
@@ -34,6 +36,7 @@ DEFAULT_SITE_DIR = Path("site")
 DEFAULT_SOURCES_PATH = Path("config/sources.json")
 DEFAULT_STORY_LIMIT = 120
 DEFAULT_PER_SOURCE = 5
+DEFAULT_CLUSTER_POOL = 320
 DEFAULT_PAPER_LIMIT = 100
 DEFAULT_REPO_LIMIT = 20
 
@@ -165,6 +168,16 @@ def _row_to_story(
     }
 
 
+def _cluster_to_story(cluster: EventCluster) -> dict[str, Any]:
+    story = dict(cluster.representative)
+    story["event_id"] = cluster.event_id
+    story["source_count"] = cluster.source_count
+    story["supporting_sources"] = cluster.supporting_sources
+    story["editorial_score"] = cluster.editorial_score
+    story["score_breakdown"] = cluster.score_breakdown
+    return story
+
+
 def select_site_stories(
     db_path: Path = DEFAULT_DB_PATH,
     *,
@@ -172,12 +185,14 @@ def select_site_stories(
     per_source: int = DEFAULT_PER_SOURCE,
     include_search: bool = False,
     include_arxiv: bool = False,
+    reference_time: datetime | None = None,
+    persist_clusters: bool = True,
 ) -> tuple[list[dict[str, Any]], int, int]:
-    """Select diverse recent stories for the Today page.
+    """Select clustered, ranked, diverse recent stories for the Today page.
 
     Excludes uncurated `source_type='search'` (e.g. broad Tavily test queries)
     and raw `arXiv` feeds by default so the newspaper front page highlights
-    real AI news with verified editorial images.
+    real AI news grouped by event with multi-source attribution.
     Returns (stories, total_eligible_docs, distinct_sources_count).
     """
     if limit <= 0 or per_source <= 0:
@@ -233,39 +248,45 @@ def select_site_stories(
                 CASE WHEN published_at IS NULL THEN 1 ELSE 0 END ASC,
                 published_at DESC,
                 fetched_at DESC
-            """
+            LIMIT ?
+            """,
+            (max(DEFAULT_CLUSTER_POOL, limit * 2),),
         ).fetchall()
 
     source_meta = _load_source_meta()
-    selected: list[dict[str, Any]] = []
-    counts_by_source: dict[str, int] = {}
-
+    candidates: list[dict[str, Any]] = []
     for row in rows:
-        source_name = str(row["source_name"])
-        if counts_by_source.get(source_name, 0) >= per_source:
-            continue
         story = _row_to_story(row, source_meta=source_meta)
         if not story["is_ai_relevant"]:
             continue
-        counts_by_source[source_name] = counts_by_source.get(source_name, 0) + 1
-        selected.append(story)
+        candidates.append(story)
+
+    clusters = cluster_articles(candidates)
+    ranked_clusters = rank_event_clusters(
+        clusters,
+        reference_time=reference_time,
+        front_page_size=15,
+        max_per_source_front=2,
+    )
+    if persist_clusters:
+        save_event_clusters(
+            ranked_clusters,
+            db_path=db_path,
+            clustered_at=reference_time,
+        )
+
+    selected: list[dict[str, Any]] = []
+    counts_by_source: dict[str, int] = {}
+    for cluster in ranked_clusters:
+        src = str(cluster.representative["source_name"])
+        if counts_by_source.get(src, 0) >= per_source:
+            continue
+        counts_by_source[src] = counts_by_source.get(src, 0) + 1
+        selected.append(_cluster_to_story(cluster))
         if len(selected) >= limit:
             break
 
-    # Apply light publisher diversity across the top 15 front-page slots (max 2 per publisher).
-    front_page: list[dict[str, Any]] = []
-    overflow: list[dict[str, Any]] = []
-    front_counts: dict[str, int] = {}
-    for story in selected:
-        src = story["source_name"]
-        if len(front_page) < 15 and front_counts.get(src, 0) < 2:
-            front_page.append(story)
-            front_counts[src] = front_counts.get(src, 0) + 1
-        else:
-            overflow.append(story)
-    balanced = front_page + overflow
-
-    return balanced, int(stats_row["total_docs"]), int(stats_row["total_sources"])
+    return selected, int(stats_row["total_docs"]), int(stats_row["total_sources"])
 
 
 def select_research_briefs(
@@ -319,25 +340,10 @@ def build_site_payload(
         per_source=per_source,
         include_search=include_search,
         include_arxiv=False,
+        reference_time=run_time,
+        persist_clusters=True,
     )
     research_briefs = select_research_briefs(db_path=db_path, limit=6)
-
-    # Ensure lead story prefers a fresh news article (not a podcast episode) with a real image.
-    def _is_lead_eligible(story: dict[str, Any]) -> bool:
-        tl = story["title"].lower()
-        return (
-            story["has_extracted_image"]
-            and "episode " not in tl
-            and "podcast" not in tl
-            and "spambots" not in tl
-        )
-
-    lead_candidates = [s for s in stories if _is_lead_eligible(s)]
-    if not lead_candidates:
-        lead_candidates = [s for s in stories if s["has_extracted_image"]]
-    if lead_candidates and lead_candidates[0]["article_id"] != stories[0]["article_id"]:
-        lead = lead_candidates[0]
-        stories = [lead] + [s for s in stories if s["article_id"] != lead["article_id"]]
 
     raw_papers = search_papers(limit=paper_limit, db_path=db_path)
     papers = [
@@ -379,6 +385,7 @@ def build_site_payload(
     category_counts = dict(Counter(s["section"] for s in stories))
     region_counts = dict(Counter(r for s in stories for r in (s.get("region_tags") or [])))
     format_counts = dict(Counter(s.get("editorial_format") or "News Brief" for s in stories))
+    multi_source_events = sum(1 for s in stories if int(s.get("source_count") or 1) >= 2)
 
     return {
         "edition": {
@@ -391,6 +398,8 @@ def build_site_payload(
             "news_documents_total": total_news_docs,
             "news_sources_active": news_sources_count,
             "stories_displayed": len(stories),
+            "events_clustered": len(stories),
+            "multi_source_events": multi_source_events,
             "category_counts": category_counts,
             "region_counts": region_counts,
             "format_counts": format_counts,

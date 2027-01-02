@@ -12,9 +12,9 @@
   }
 
   function safeImageSrc(raw) {
-    const fallback = "assets/fallbacks/default.svg?v=10";
+    const fallback = "assets/fallbacks/default.svg?v=11";
     if (typeof raw !== "string" || !raw.trim()) return fallback;
-    if (raw.startsWith("assets/")) return raw.includes("?") ? raw : `${raw}?v=10`;
+    if (raw.startsWith("assets/")) return raw.includes("?") ? raw : `${raw}?v=11`;
     return safeHttpUrl(raw) || fallback;
   }
 
@@ -52,7 +52,7 @@
     img.addEventListener("error", () => {
       if (img.dataset.fallbackApplied) return;
       img.dataset.fallbackApplied = "1";
-      img.src = "assets/fallbacks/default.svg?v=10";
+      img.src = "assets/fallbacks/default.svg?v=11";
     });
     figure.appendChild(img);
 
@@ -525,11 +525,29 @@
     });
   }
 
+  function hidePageLoader(startTime) {
+    const loader = document.getElementById("page-loader");
+    if (!loader || loader.classList.contains("is-done")) return;
+    const elapsed = Date.now() - startTime;
+    const waitMs = Math.max(0, 450 - elapsed);
+    window.setTimeout(() => {
+      loader.classList.add("is-done");
+      window.setTimeout(() => {
+        loader.hidden = true;
+      }, 380);
+    }, waitMs);
+  }
+
   function init() {
+    const startTime = Date.now();
+    // Safety cap so the loader never traps the user on slow connections.
+    window.setTimeout(() => hidePageLoader(0), 2000);
+
     const data = window.NEURAL_TIMES_DATA;
     if (!data) {
       document.getElementById("edition-date").textContent =
         "Missing site/data.js — run python -m src.export_site";
+      hidePageLoader(startTime);
       return;
     }
 
@@ -556,6 +574,11 @@
       modal.open
     );
     renderArchive(data.archive_editions || [], (data.edition || {}).edition_date_ist);
+    if (document.readyState === "complete") {
+      hidePageLoader(startTime);
+    } else {
+      window.addEventListener("load", () => hidePageLoader(startTime), { once: true });
+    }
   }
 
   init();

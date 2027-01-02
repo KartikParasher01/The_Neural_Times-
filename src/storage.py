@@ -193,6 +193,25 @@ CREATE TABLE IF NOT EXISTS event_documents (
     PRIMARY KEY (event_id, article_id),
     FOREIGN KEY (event_id) REFERENCES events(event_id)
 );
+
+CREATE TABLE IF NOT EXISTS event_summaries (
+    event_id TEXT PRIMARY KEY,
+    input_hash TEXT NOT NULL,
+    what_happened TEXT,
+    why_it_matters TEXT,
+    practical_applications TEXT,
+    caveats TEXT,
+    pull_quote TEXT,
+    pull_quote_source TEXT,
+    key_stat TEXT,
+    key_stat_source TEXT,
+    takeaway TEXT,
+    model_name TEXT NOT NULL,
+    review_status TEXT NOT NULL DEFAULT 'needs_review',
+    validation_notes_json TEXT,
+    generated_at TEXT NOT NULL,
+    reviewed_at TEXT
+);
 """
 
 
@@ -1450,3 +1469,198 @@ def count_events(db_path: Path = DEFAULT_DB_PATH) -> int:
     with closing(_connect(db_path)) as conn:
         row = conn.execute("SELECT COUNT(*) FROM events").fetchone()
         return int(row[0])
+
+
+def save_event_summary(
+    *,
+    event_id: str,
+    input_hash: str,
+    what_happened: str | None,
+    why_it_matters: str | None,
+    practical_applications: str | None,
+    caveats: str | None,
+    pull_quote: str | None,
+    pull_quote_source: str | None,
+    key_stat: str | None,
+    key_stat_source: str | None,
+    takeaway: str | None,
+    model_name: str,
+    validation_notes: list[str] | None = None,
+    review_status: str = "needs_review",
+    generated_at: datetime | None = None,
+    db_path: Path = DEFAULT_DB_PATH,
+) -> None:
+    """Upsert a generated event summary (always enters review unless specified)."""
+    if review_status not in {"needs_review", "approved", "rejected"}:
+        raise ValueError(f"Invalid review_status: {review_status!r}")
+    init_db(db_path)
+    gen_iso = (generated_at or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat()
+    notes_json = json.dumps(validation_notes or [], ensure_ascii=False)
+
+    with closing(_connect(db_path)) as conn:
+        with conn:
+            conn.execute(
+                """
+                INSERT INTO event_summaries (
+                    event_id, input_hash, what_happened, why_it_matters,
+                    practical_applications, caveats, pull_quote, pull_quote_source,
+                    key_stat, key_stat_source, takeaway, model_name,
+                    review_status, validation_notes_json, generated_at, reviewed_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
+                ON CONFLICT(event_id) DO UPDATE SET
+                    input_hash = excluded.input_hash,
+                    what_happened = excluded.what_happened,
+                    why_it_matters = excluded.why_it_matters,
+                    practical_applications = excluded.practical_applications,
+                    caveats = excluded.caveats,
+                    pull_quote = excluded.pull_quote,
+                    pull_quote_source = excluded.pull_quote_source,
+                    key_stat = excluded.key_stat,
+                    key_stat_source = excluded.key_stat_source,
+                    takeaway = excluded.takeaway,
+                    model_name = excluded.model_name,
+                    review_status = excluded.review_status,
+                    validation_notes_json = excluded.validation_notes_json,
+                    generated_at = excluded.generated_at,
+                    reviewed_at = NULL
+                """,
+                (
+                    event_id,
+                    input_hash,
+                    what_happened,
+                    why_it_matters,
+                    practical_applications,
+                    caveats,
+                    pull_quote,
+                    pull_quote_source,
+                    key_stat,
+                    key_stat_source,
+                    takeaway,
+                    model_name,
+                    review_status,
+                    notes_json,
+                    gen_iso,
+                ),
+            )
+
+
+def get_event_summary(
+    event_id: str,
+    db_path: Path = DEFAULT_DB_PATH,
+) -> dict[str, Any] | None:
+    """Return one summary record by event_id, or None."""
+    init_db(db_path)
+    with closing(_connect(db_path)) as conn:
+        conn.row_factory = sqlite3.Row
+        row = conn.execute(
+            "SELECT * FROM event_summaries WHERE event_id = ?",
+            (event_id,),
+        ).fetchone()
+    if row is None:
+        return None
+    item = dict(row)
+    item["validation_notes"] = json.loads(item.pop("validation_notes_json") or "[]")
+    return item
+
+
+def list_event_summaries(
+    *,
+    status: str | None = None,
+    limit: int = 50,
+    db_path: Path = DEFAULT_DB_PATH,
+) -> list[dict[str, Any]]:
+    """List event summaries optionally filtered by review_status."""
+    init_db(db_path)
+    clauses: list[str] = []
+    params: list[Any] = []
+    if status is not None:
+        if status not in {"needs_review", "approved", "rejected"}:
+            raise ValueError(f"Invalid review_status: {status!r}")
+        clauses.append("s.review_status = ?")
+        params.append(status)
+    where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+    params.append(limit)
+
+    with closing(_connect(db_path)) as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            f"""
+            SELECT s.*, e.title AS event_title, e.source_count, e.editorial_score
+            FROM event_summaries s
+            LEFT JOIN events e ON e.event_id = s.event_id
+            {where_sql}
+            ORDER BY COALESCE(e.editorial_score, 0) DESC, s.generated_at DESC
+            LIMIT ?
+            """,
+            params,
+        ).fetchall()
+    results: list[dict[str, Any]] = []
+    for row in rows:
+        item = dict(row)
+        item["validation_notes"] = json.loads(item.pop("validation_notes_json") or "[]")
+        results.append(item)
+    return results
+
+
+def set_event_summary_status(
+    event_id: str,
+    status: str,
+    *,
+    reviewed_at: datetime | None = None,
+    db_path: Path = DEFAULT_DB_PATH,
+) -> bool:
+    """Update review_status on an existing event summary. Returns True if updated."""
+    if status not in {"needs_review", "approved", "rejected"}:
+        raise ValueError(f"Invalid review_status: {status!r}")
+    init_db(db_path)
+    rev_iso = (reviewed_at or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat()
+    with closing(_connect(db_path)) as conn:
+        with conn:
+            cur = conn.execute(
+                """
+                UPDATE event_summaries
+                SET review_status = ?, reviewed_at = ?
+                WHERE event_id = ?
+                """,
+                (status, rev_iso, event_id),
+            )
+            return cur.rowcount > 0
+
+
+def approve_all_pending_summaries(
+    *,
+    reviewed_at: datetime | None = None,
+    db_path: Path = DEFAULT_DB_PATH,
+) -> int:
+    """Approve all summaries currently marked needs_review. Returns count updated."""
+    init_db(db_path)
+    rev_iso = (reviewed_at or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat()
+    with closing(_connect(db_path)) as conn:
+        with conn:
+            cur = conn.execute(
+                """
+                UPDATE event_summaries
+                SET review_status = 'approved', reviewed_at = ?
+                WHERE review_status = 'needs_review'
+                """,
+                (rev_iso,),
+            )
+            return int(cur.rowcount)
+
+
+def list_approved_summaries_map(
+    db_path: Path = DEFAULT_DB_PATH,
+) -> dict[str, dict[str, Any]]:
+    """Return approved summaries keyed by event_id for public site export."""
+    init_db(db_path)
+    with closing(_connect(db_path)) as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            "SELECT * FROM event_summaries WHERE review_status = 'approved'"
+        ).fetchall()
+    out: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        item = dict(row)
+        item["validation_notes"] = json.loads(item.pop("validation_notes_json") or "[]")
+        out[str(item["event_id"])] = item
+    return out

@@ -26,6 +26,7 @@ from src.storage import (
     DEFAULT_DB_PATH,
     count_repositories,
     init_db,
+    list_approved_summaries_map,
     list_models,
     list_repositories_with_snapshots,
     save_event_clusters,
@@ -168,13 +169,41 @@ def _row_to_story(
     }
 
 
-def _cluster_to_story(cluster: EventCluster) -> dict[str, Any]:
+def _cluster_to_story(
+    cluster: EventCluster,
+    approved_summaries: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     story = dict(cluster.representative)
     story["event_id"] = cluster.event_id
     story["source_count"] = cluster.source_count
     story["supporting_sources"] = cluster.supporting_sources
     story["editorial_score"] = cluster.editorial_score
     story["score_breakdown"] = cluster.score_breakdown
+
+    # Only attach human-approved summaries; needs_review/rejected NEVER leak publicly.
+    summary = (approved_summaries or {}).get(cluster.event_id)
+    if summary:
+        story["what_happened"] = summary.get("what_happened")
+        story["why_it_matters"] = summary.get("why_it_matters")
+        story["practical_applications"] = summary.get("practical_applications")
+        story["caveats"] = summary.get("caveats")
+        story["has_reviewed_summary"] = True
+        story["summary_model"] = summary.get("model_name")
+        if summary.get("pull_quote"):
+            story["pull_quote"] = summary.get("pull_quote")
+            story["pull_quote_source"] = summary.get("pull_quote_source")
+        if summary.get("key_stat"):
+            story["key_stat"] = summary.get("key_stat")
+            story["key_stat_source"] = summary.get("key_stat_source")
+        if summary.get("takeaway"):
+            story["takeaway"] = summary.get("takeaway")
+    else:
+        story["what_happened"] = None
+        story["why_it_matters"] = None
+        story["practical_applications"] = None
+        story["caveats"] = None
+        story["has_reviewed_summary"] = False
+        story["summary_model"] = None
     return story
 
 
@@ -275,6 +304,7 @@ def select_site_stories(
             clustered_at=reference_time,
         )
 
+    approved_summaries = list_approved_summaries_map(db_path=db_path)
     selected: list[dict[str, Any]] = []
     counts_by_source: dict[str, int] = {}
     for cluster in ranked_clusters:
@@ -282,7 +312,7 @@ def select_site_stories(
         if counts_by_source.get(src, 0) >= per_source:
             continue
         counts_by_source[src] = counts_by_source.get(src, 0) + 1
-        selected.append(_cluster_to_story(cluster))
+        selected.append(_cluster_to_story(cluster, approved_summaries=approved_summaries))
         if len(selected) >= limit:
             break
 
@@ -386,6 +416,7 @@ def build_site_payload(
     region_counts = dict(Counter(r for s in stories for r in (s.get("region_tags") or [])))
     format_counts = dict(Counter(s.get("editorial_format") or "News Brief" for s in stories))
     multi_source_events = sum(1 for s in stories if int(s.get("source_count") or 1) >= 2)
+    reviewed_summaries_count = sum(1 for s in stories if s.get("has_reviewed_summary"))
 
     return {
         "edition": {
@@ -400,6 +431,7 @@ def build_site_payload(
             "stories_displayed": len(stories),
             "events_clustered": len(stories),
             "multi_source_events": multi_source_events,
+            "reviewed_summaries": reviewed_summaries_count,
             "category_counts": category_counts,
             "region_counts": region_counts,
             "format_counts": format_counts,

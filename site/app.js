@@ -12,9 +12,9 @@
   }
 
   function safeImageSrc(raw) {
-    const fallback = "assets/fallbacks/default.svg?v=8";
+    const fallback = "assets/fallbacks/default.svg?v=9";
     if (typeof raw !== "string" || !raw.trim()) return fallback;
-    if (raw.startsWith("assets/")) return raw.includes("?") ? raw : `${raw}?v=8`;
+    if (raw.startsWith("assets/")) return raw.includes("?") ? raw : `${raw}?v=9`;
     return safeHttpUrl(raw) || fallback;
   }
 
@@ -52,7 +52,7 @@
     img.addEventListener("error", () => {
       if (img.dataset.fallbackApplied) return;
       img.dataset.fallbackApplied = "1";
-      img.src = "assets/fallbacks/default.svg?v=8";
+      img.src = "assets/fallbacks/default.svg?v=9";
     });
     figure.appendChild(img);
 
@@ -87,13 +87,31 @@
       title.id = "modal-title";
       body.appendChild(title);
       body.appendChild(buildFigure(story, "story-figure story-figure-lead"));
-      body.appendChild(
-        el(
-          "p",
-          "modal-summary",
-          story.summary_full || story.excerpt || "Click below to read the full story at the publisher."
-        )
-      );
+      if (story.has_reviewed_summary) {
+        const briefBox = el("div", "modal-brief-grid");
+        const fields = [
+          ["What happened", story.what_happened],
+          ["Why it matters", story.why_it_matters],
+          ["Practical applications", story.practical_applications],
+          ["Source caveats", story.caveats],
+        ];
+        fields.forEach(([label, val]) => {
+          if (!val) return;
+          const row = el("div");
+          row.appendChild(el("div", "modal-brief-label", label));
+          row.appendChild(el("p", "modal-brief-text", val));
+          briefBox.appendChild(row);
+        });
+        body.appendChild(briefBox);
+      } else {
+        body.appendChild(
+          el(
+            "p",
+            "modal-summary",
+            story.summary_full || story.excerpt || "Click below to read the full story at the publisher."
+          )
+        );
+      }
       body.appendChild(
         extLink(`Read full article at ${story.source_name} \u2197`, story.source_url, "modal-source-btn")
       );
@@ -368,12 +386,18 @@
     }
 
     // Subtle edition metadata footer strip
+    const reviewedCount = Number(stats.reviewed_summaries || 0);
     const items = [
       ["Edition updated:", edition.generated_at_ist],
       ["Active news sources:", String(stats.news_sources_active || 0)],
       ["Multi-source stories:", String(stats.multi_source_events || 0)],
       ["Archived articles:", (stats.news_documents_total || 0).toLocaleString()],
-      ["Pipeline mode:", "Clustered & ranked RSS (no LLM summaries yet)"],
+      [
+        "Pipeline mode:",
+        reviewedCount > 0
+          ? `Clustered & ranked RSS · ${reviewedCount} reviewed brief${reviewedCount === 1 ? "" : "s"}`
+          : "Clustered & ranked RSS (source excerpts)",
+      ],
     ];
     items.forEach(([lbl, val]) => {
       const span = el("span");

@@ -1,7 +1,7 @@
 window.NEURAL_TIMES_DATA = {
   "edition": {
-    "generated_at_utc": "2027-01-02T08:45:42.171631+00:00",
-    "generated_at_ist": "02 Jan 2027, 14:15 IST",
+    "generated_at_utc": "2027-01-02T08:52:09.479351+00:00",
+    "generated_at_ist": "02 Jan 2027, 14:22 IST",
     "date_label": "Saturday, 02 January 2027",
     "includes_search": false
   },
@@ -11,6 +11,7 @@ window.NEURAL_TIMES_DATA = {
     "stories_displayed": 120,
     "events_clustered": 120,
     "multi_source_events": 11,
+    "reviewed_summaries": 0,
     "category_counts": {
       "models": 11,
       "infrastructure": 22,
@@ -95,14 +96,20 @@ window.NEURAL_TIMES_DATA = {
           "similarity": 0.388
         }
       ],
-      "editorial_score": 70.97,
+      "editorial_score": 70.92,
       "score_breakdown": {
-        "freshness": 16.97,
+        "freshness": 16.92,
         "confirmation": 15.0,
         "credibility": 14.0,
         "impact": 15.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "f7df64f6b7a18aee50275577626447c33dccd2c0b6c55d845be0a78d9946d8f9",
@@ -160,14 +167,20 @@ window.NEURAL_TIMES_DATA = {
           "similarity": 0.541
         }
       ],
-      "editorial_score": 63.92,
+      "editorial_score": 63.88,
       "score_breakdown": {
-        "freshness": 9.92,
+        "freshness": 9.88,
         "confirmation": 21.0,
         "credibility": 14.0,
         "impact": 9.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "d50f7c0e840ca8e4e01cff13d2d06d7e4b5588ce4e257d1692cbd6d6f82f3ebc",
@@ -225,14 +238,20 @@ window.NEURAL_TIMES_DATA = {
           "similarity": 0.52
         }
       ],
-      "editorial_score": 63.26,
+      "editorial_score": 63.24,
       "score_breakdown": {
-        "freshness": 7.26,
+        "freshness": 7.24,
         "confirmation": 21.0,
         "credibility": 14.0,
         "impact": 11.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "8ddbd98ccc5d1aaa255ac9e403a31d6d832819d2655ed758258002ff455d7256",
@@ -281,14 +300,20 @@ window.NEURAL_TIMES_DATA = {
           "similarity": 0.518
         }
       ],
-      "editorial_score": 61.59,
+      "editorial_score": 61.55,
       "score_breakdown": {
-        "freshness": 11.59,
+        "freshness": 11.55,
         "confirmation": 15.0,
         "credibility": 14.0,
         "impact": 11.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "24f133e1bd314f2e7c78ff5ee0c93f517ce1b563518f6733bda5ee0e20e411b1",
@@ -327,14 +352,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "c9c54b12631321c0",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 60.29,
+      "editorial_score": 60.24,
       "score_breakdown": {
-        "freshness": 16.29,
+        "freshness": 16.24,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 14.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "8fc32d8966601f43d36d540948b4ea82ece801097652a03e8e9e186dcd531734",
@@ -383,14 +414,20 @@ window.NEURAL_TIMES_DATA = {
           "similarity": 0.521
         }
       ],
-      "editorial_score": 59.27,
+      "editorial_score": 59.26,
       "score_breakdown": {
-        "freshness": 4.27,
+        "freshness": 4.26,
         "confirmation": 15.0,
         "credibility": 14.0,
         "impact": 16.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "4eca8e7c5cd438f6dcc1622e133e8df9a7221d8551fc9c0377e9891c829f6027",
@@ -431,14 +468,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "1eed236c25a239de",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 57.13,
+      "editorial_score": 57.08,
       "score_breakdown": {
-        "freshness": 16.13,
+        "freshness": 16.08,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 11.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "2d706569d87dbb1e2bf7a56f575c94fc3a79a9c816f52fc0ce41f3c68ce1fbd3",
@@ -477,14 +520,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "d1cb7c74d03dde47",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 55.62,
+      "editorial_score": 55.59,
       "score_breakdown": {
-        "freshness": 9.62,
+        "freshness": 9.59,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 16.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "8dcfc16c52f04051bbe2aa903182372793746daf03f421e7705bce6e30dbcdb9",
@@ -525,14 +574,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "7990973f20455ad8",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 55.52,
+      "editorial_score": 55.47,
       "score_breakdown": {
-        "freshness": 16.52,
+        "freshness": 16.47,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 9.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "5f7be6b405c87c77a556d0be1a0be0be18d7d0981ac2e14b4883eff0f5a171d1",
@@ -588,7 +643,13 @@ window.NEURAL_TIMES_DATA = {
         "credibility": 14.0,
         "impact": 14.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "5ef9ba4fabf5f44873e07e95fbe9925dde41a9adc8611bd7df909e502e70ff29",
@@ -638,14 +699,20 @@ window.NEURAL_TIMES_DATA = {
           "similarity": 0.5
         }
       ],
-      "editorial_score": 53.96,
+      "editorial_score": 53.95,
       "score_breakdown": {
-        "freshness": 3.96,
+        "freshness": 3.95,
         "confirmation": 15.0,
         "credibility": 14.0,
         "impact": 11.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "0a3a88c5d2b6cda9f03235d1d1013a6a2095089cbaea1862707d6228645f4e90",
@@ -685,14 +752,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "06a856265ac0dc0d",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 52.53,
+      "editorial_score": 52.48,
       "score_breakdown": {
-        "freshness": 16.53,
+        "freshness": 16.48,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "3a6165930d96738809de39d8f73791b4a305052f1220da7c887d78a1914036bd",
@@ -732,14 +805,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "54ae158893c97a10",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 52.29,
+      "editorial_score": 52.24,
       "score_breakdown": {
-        "freshness": 16.29,
+        "freshness": 16.24,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "38b27dcbc5b49e45519668b4bf70cc109de49ff179706d1ce5221609a0d57c3a",
@@ -778,14 +857,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "be2eb11fe0dd2d42",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 51.46,
+      "editorial_score": 51.41,
       "score_breakdown": {
-        "freshness": 13.46,
+        "freshness": 13.41,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 8.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "e37513a5efd50a605f23f201c3da77388d4b22c4c09b5f7c5cadf3a6a52113c9",
@@ -834,14 +919,20 @@ window.NEURAL_TIMES_DATA = {
           "similarity": 0.396
         }
       ],
-      "editorial_score": 50.97,
+      "editorial_score": 50.95,
       "score_breakdown": {
-        "freshness": 5.97,
+        "freshness": 5.95,
         "confirmation": 15.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "4e3792982a6543fb209c14bbf30726fc03f27c10b04f942500d11cdc30381fe3",
@@ -880,14 +971,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "c57d8275e8a1d5ea",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 55.45,
+      "editorial_score": 55.4,
       "score_breakdown": {
-        "freshness": 16.45,
+        "freshness": 16.4,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 9.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "f1ae40b8f953705dd003e95f19dd7923a3d6189b43100148be6ebc69bfb1417e",
@@ -936,14 +1033,20 @@ window.NEURAL_TIMES_DATA = {
           "similarity": 0.45
         }
       ],
-      "editorial_score": 53.04,
+      "editorial_score": 53.02,
       "score_breakdown": {
-        "freshness": 8.04,
+        "freshness": 8.02,
         "confirmation": 15.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "2f5662b0c3b1515ded1bd4babb81e326bcfe776b5f68feaed6ae4f15ffca3f9e",
@@ -982,14 +1085,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "9c333f5d4c902b03",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 51.82,
+      "editorial_score": 51.77,
       "score_breakdown": {
-        "freshness": 15.82,
+        "freshness": 15.77,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "36e94a319323d7e183cb758b431eca4e65a8ef92f800442606f36ac787d186cd",
@@ -1030,14 +1139,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "0f1f557bd9d20e17",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 50.65,
+      "editorial_score": 50.62,
       "score_breakdown": {
-        "freshness": 9.65,
+        "freshness": 9.62,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 11.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "5112d722a6fb7dcd6e2c4871f7f5222ef624507eda25cbe5c775925a0401f864",
@@ -1077,14 +1192,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "abf897ce521a95ac",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 50.48,
+      "editorial_score": 50.44,
       "score_breakdown": {
-        "freshness": 14.48,
+        "freshness": 14.44,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "20adde333ee426b79e8ce482b1b849512489d33c5551ea9432378739bbb870d1",
@@ -1123,14 +1244,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "9d4ddaa7d70d9ce0",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 50.47,
+      "editorial_score": 50.44,
       "score_breakdown": {
-        "freshness": 9.47,
+        "freshness": 9.44,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 11.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "540743c99b8e6d9faa074f6eeea28ae1216b290fb0929b5db1610a74d1da70e7",
@@ -1169,14 +1296,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "4eb447829524a205",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 50.12,
+      "editorial_score": 50.07,
       "score_breakdown": {
-        "freshness": 15.12,
+        "freshness": 15.07,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 11.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "d7cba276b8b54524360a9e9fee1c4aeeaab9f58934965411e51eb0ec116eecbf",
@@ -1215,14 +1348,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "d79a26b1bab12869",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 49.66,
+      "editorial_score": 49.61,
       "score_breakdown": {
-        "freshness": 13.66,
+        "freshness": 13.61,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "699f7eb67057f44137a81b9a694d262cb6bc5f75aa30fd7d3485594400c0ac18",
@@ -1261,14 +1400,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "9b1173499b7cd564",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 49.26,
+      "editorial_score": 49.22,
       "score_breakdown": {
-        "freshness": 13.26,
+        "freshness": 13.22,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "5647219813fdab82222f3f1b68871905ce7f8a4b82a8a0546fa8fd7e7c6b6c78",
@@ -1307,14 +1452,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "5080e1f529775df2",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 48.79,
+      "editorial_score": 48.77,
       "score_breakdown": {
-        "freshness": 7.79,
+        "freshness": 7.77,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 11.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "db2da4ee0f80556f6926ca5ee4603a6a5efaf722947ea7b00c3ded15f4aa08fb",
@@ -1353,14 +1504,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "10bc18b3ae39040e",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 48.17,
+      "editorial_score": 48.13,
       "score_breakdown": {
-        "freshness": 12.17,
+        "freshness": 12.13,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "b0a9c7da82389e3af59711db212fb64490e3fea880a6beea4cb8caa3c305ce87",
@@ -1399,14 +1556,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "64d53cdd1e9ee6c3",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 47.87,
+      "editorial_score": 47.85,
       "score_breakdown": {
-        "freshness": 6.87,
+        "freshness": 6.85,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 11.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "70961d99ec51cab74dd121b11947913a16e69fdbc95c33ace7de454a3d84709f",
@@ -1462,7 +1625,13 @@ window.NEURAL_TIMES_DATA = {
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "66069de528bfdb643c19423ea1686fcabb3dcd6daacc1a8b14fc6c595ef86912",
@@ -1502,14 +1671,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "a725dbb02c8c40b6",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 47.02,
+      "editorial_score": 47.0,
       "score_breakdown": {
-        "freshness": 6.02,
+        "freshness": 6.0,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 11.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "739a2bee42024203329b9ec63e34dde6b544c0208ebfb582715d12029535baf4",
@@ -1548,14 +1723,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "394565458b20ca8d",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 46.78,
+      "editorial_score": 46.72,
       "score_breakdown": {
-        "freshness": 16.78,
+        "freshness": 16.72,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "4d5469c835424abf0653e9179cd4ea9f2814e504e3f79fdb0bf3a059d09b8504",
@@ -1594,14 +1775,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "67b9b17911469baf",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 46.71,
+      "editorial_score": 46.68,
       "score_breakdown": {
-        "freshness": 7.71,
+        "freshness": 7.68,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 9.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "30a0cffb7d833dd15bcd4e4b80a09d3def03dbf97b9f5fa8d0d9c0baef0cd9e4",
@@ -1640,14 +1827,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "a2e03987d82b6c18",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 46.49,
+      "editorial_score": 46.44,
       "score_breakdown": {
-        "freshness": 14.49,
+        "freshness": 14.44,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 8.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "efc7735ea2f7f5ed0cd15006b2e705da104a9ef86bde62715c43c525afc1b28f",
@@ -1688,14 +1881,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "a34b625371b60b2b",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 46.16,
+      "editorial_score": 46.12,
       "score_breakdown": {
-        "freshness": 12.16,
+        "freshness": 12.12,
         "confirmation": 6.0,
         "credibility": 9.0,
         "impact": 15.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "2a0a85a8530537c8636fe65c3f4fd2cf2b260fdf04c36f3283bbc48692e35c80",
@@ -1734,14 +1933,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "4c438c9574e0b181",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 46.09,
+      "editorial_score": 46.06,
       "score_breakdown": {
-        "freshness": 10.09,
+        "freshness": 10.06,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "d01878fa6f5e785cf2f35bb233d7209a8d7785c8824c9d337c0784ea9c489d18",
@@ -1780,14 +1985,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "8d792e9926a67c92",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 46.04,
+      "editorial_score": 46.01,
       "score_breakdown": {
-        "freshness": 10.04,
+        "freshness": 10.01,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "0a9da094656c9387d1ccbb73bd3558cdcb406ee444c59cf4a7e28ce2050b14cb",
@@ -1826,14 +2037,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "fd5cfaf82c032149",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 46.02,
+      "editorial_score": 45.99,
       "score_breakdown": {
-        "freshness": 10.02,
+        "freshness": 9.99,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "34c9f6034f0eee03a4c5290ed3f3ab536aa7455888c069367cb403a7fd6131f3",
@@ -1872,14 +2089,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "4ce08208ef879923",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 45.74,
+      "editorial_score": 45.71,
       "score_breakdown": {
-        "freshness": 9.74,
+        "freshness": 9.71,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "e0f4bd09c38296f65ae7a73de894e963ecc4350a614735c8ed6e6fe4638c04f4",
@@ -1928,14 +2151,20 @@ window.NEURAL_TIMES_DATA = {
           "similarity": 0.44
         }
       ],
-      "editorial_score": 45.66,
+      "editorial_score": 45.65,
       "score_breakdown": {
-        "freshness": 1.66,
+        "freshness": 1.65,
         "confirmation": 15.0,
         "credibility": 14.0,
         "impact": 11.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "886417f1bd2df86462131f6697f28807176436f884a5f90ba65c3bc8430bac82",
@@ -1974,14 +2203,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "8ca1bf0c276c4a8b",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 45.59,
+      "editorial_score": 45.56,
       "score_breakdown": {
-        "freshness": 9.59,
+        "freshness": 9.56,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "5a5973681fce206a0f1d58f5f211c9d98ecb02ee770e8d328bbbfa0c548bdc0a",
@@ -2020,60 +2255,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "b9a2b41f91bdc61a",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 45.38,
+      "editorial_score": 45.36,
       "score_breakdown": {
-        "freshness": 7.38,
+        "freshness": 7.36,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 14.0,
         "readiness": 4.0
-      }
-    },
-    {
-      "article_id": "a8227684db56aa07878ca0d5fe029b8d5fe2c38892f5f545bbf06211383e99ef",
-      "title": "Is anthropomorphism skewing our understanding of AI risks?",
-      "excerpt": "As large language models push the frontier of technical sophistication, they drive concerns about inherent dangers in the technology. Discussions of such risks from artificial intelligence have overwhelmed the blogosphere. AI...",
-      "summary_full": "As large language models push the frontier of technical sophistication, they drive concerns about inherent dangers in the technology. Discussions of such risks from artificial intelligence have overwhelmed the blogosphere. AI hallucinates! AI deceives! AI wants to destroy humanity! From the most technical journals to the basest of social media diatribes, the idea that we […] The post Is anthropomorphism skewing our understanding of AI risks? appeared first on SiliconANGLE.",
-      "has_summary": true,
-      "source_name": "SiliconANGLE AI",
-      "source_type": "rss",
-      "source_url": "https://siliconangle.com/2026/12/31/is-anthropomorphism-skewing-our-understanding-of-ai-risks/",
-      "credibility_tier": "reputable_press",
-      "published_at": "2026-12-31T15:51:06+00:00",
-      "published_ist": "31 Dec 2026, 21:21 IST",
-      "fetched_at": "2027-01-01T14:00:39.815963+00:00",
-      "section": "industry",
-      "category_label": "Industry",
-      "secondary_tags": [],
-      "region_tags": [
-        "United States"
-      ],
-      "editorial_format": "News Brief",
-      "content_kind": "fact",
-      "is_ai_relevant": true,
-      "image_url": "https://images.siliconangle.com/blogs.dir/1/files/2026/12/frankenstein.jpg",
-      "image_alt": "Is anthropomorphism skewing our understanding of AI risks?",
-      "image_source": "rss_media_content",
-      "image_credit": "SiliconANGLE AI",
-      "image_license": "Publisher-provided editorial metadata (attribution link required; verify reuse rights before redistribution)",
-      "image_extraction_status": "extracted",
-      "has_extracted_image": true,
-      "pull_quote": null,
-      "pull_quote_source": null,
-      "key_stat": null,
-      "key_stat_source": null,
-      "takeaway": null,
-      "event_id": "11d4760943b362da",
-      "source_count": 1,
-      "supporting_sources": [],
-      "editorial_score": 45.01,
-      "score_breakdown": {
-        "freshness": 9.01,
-        "confirmation": 6.0,
-        "credibility": 14.0,
-        "impact": 6.0,
-        "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "f3cebdb580d3a84e9be65651d8d9c9ddc472ccd354eb37b4dc38f7699a759c2e",
@@ -2112,14 +2307,72 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "28f60d558cfbc83b",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 45.0,
+      "editorial_score": 44.99,
       "score_breakdown": {
-        "freshness": 4.0,
+        "freshness": 3.99,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 11.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
+    },
+    {
+      "article_id": "a8227684db56aa07878ca0d5fe029b8d5fe2c38892f5f545bbf06211383e99ef",
+      "title": "Is anthropomorphism skewing our understanding of AI risks?",
+      "excerpt": "As large language models push the frontier of technical sophistication, they drive concerns about inherent dangers in the technology. Discussions of such risks from artificial intelligence have overwhelmed the blogosphere. AI...",
+      "summary_full": "As large language models push the frontier of technical sophistication, they drive concerns about inherent dangers in the technology. Discussions of such risks from artificial intelligence have overwhelmed the blogosphere. AI hallucinates! AI deceives! AI wants to destroy humanity! From the most technical journals to the basest of social media diatribes, the idea that we […] The post Is anthropomorphism skewing our understanding of AI risks? appeared first on SiliconANGLE.",
+      "has_summary": true,
+      "source_name": "SiliconANGLE AI",
+      "source_type": "rss",
+      "source_url": "https://siliconangle.com/2026/12/31/is-anthropomorphism-skewing-our-understanding-of-ai-risks/",
+      "credibility_tier": "reputable_press",
+      "published_at": "2026-12-31T15:51:06+00:00",
+      "published_ist": "31 Dec 2026, 21:21 IST",
+      "fetched_at": "2027-01-01T14:00:39.815963+00:00",
+      "section": "industry",
+      "category_label": "Industry",
+      "secondary_tags": [],
+      "region_tags": [
+        "United States"
+      ],
+      "editorial_format": "News Brief",
+      "content_kind": "fact",
+      "is_ai_relevant": true,
+      "image_url": "https://images.siliconangle.com/blogs.dir/1/files/2026/12/frankenstein.jpg",
+      "image_alt": "Is anthropomorphism skewing our understanding of AI risks?",
+      "image_source": "rss_media_content",
+      "image_credit": "SiliconANGLE AI",
+      "image_license": "Publisher-provided editorial metadata (attribution link required; verify reuse rights before redistribution)",
+      "image_extraction_status": "extracted",
+      "has_extracted_image": true,
+      "pull_quote": null,
+      "pull_quote_source": null,
+      "key_stat": null,
+      "key_stat_source": null,
+      "takeaway": null,
+      "event_id": "11d4760943b362da",
+      "source_count": 1,
+      "supporting_sources": [],
+      "editorial_score": 44.98,
+      "score_breakdown": {
+        "freshness": 8.98,
+        "confirmation": 6.0,
+        "credibility": 14.0,
+        "impact": 6.0,
+        "readiness": 10.0
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "c814ae075854d99ffc97368a4a4ba09a24e0d56cb97e8488929d02e0ff2897ce",
@@ -2159,14 +2412,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "2dbdb995dae89ca1",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 44.99,
+      "editorial_score": 44.97,
       "score_breakdown": {
-        "freshness": 5.99,
+        "freshness": 5.97,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 9.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "f496946944a8f02a0dc9883822a001b5c29ba0ccb8c7701a4b012125a697cc66",
@@ -2205,14 +2464,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "f104ecd58d4e3fe7",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 44.93,
+      "editorial_score": 44.88,
       "score_breakdown": {
-        "freshness": 14.93,
+        "freshness": 14.88,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "d088f385f12746c29571659f3fd9aadc682d66680a1a1c00119c15603ab49cb7",
@@ -2251,14 +2516,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "53f08691ac445fd4",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 44.87,
+      "editorial_score": 44.82,
       "score_breakdown": {
-        "freshness": 14.87,
+        "freshness": 14.82,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "2d14db50783e6c73010c1a9e52d82b02e81d818079b1ebd485c7245c17fbc07f",
@@ -2300,14 +2571,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "42e782c685f45c90",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 44.64,
+      "editorial_score": 44.62,
       "score_breakdown": {
-        "freshness": 3.64,
+        "freshness": 3.62,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 11.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "162227bf2553824af159c60747a9182b268d44bbac10785b7953fc05478d21d7",
@@ -2346,14 +2623,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "94d274243a255e54",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 44.53,
+      "editorial_score": 44.5,
       "score_breakdown": {
-        "freshness": 8.53,
+        "freshness": 8.5,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "a23cc072a6bbf6c59115663ad9bf7a5eed8d6e467d531b274dfe3c636604695f",
@@ -2392,14 +2675,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "f3ee57a9ecd95b43",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 44.41,
+      "editorial_score": 44.38,
       "score_breakdown": {
-        "freshness": 8.41,
+        "freshness": 8.38,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "135748ad495a5876d2213ffc8681548b457378ccc91273f9cfedd7dd7b5fda1d",
@@ -2438,14 +2727,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "19d50c80541a1092",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 44.33,
+      "editorial_score": 44.31,
       "score_breakdown": {
-        "freshness": 5.33,
+        "freshness": 5.31,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 9.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "28246e1ee07d6900fb86a36029c9612f9f7e5ae6ebdfb258e7e3cf2f08a145ac",
@@ -2486,14 +2781,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "f486cdac0877aa53",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 44.08,
+      "editorial_score": 44.07,
       "score_breakdown": {
-        "freshness": 3.08,
+        "freshness": 3.07,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 11.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "50dd9c0c8210964bf6e2e70eca636fe2fbca53048f0ea5789e85931984198a6c",
@@ -2532,14 +2833,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "92fb772bad053095",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 44.05,
+      "editorial_score": 44.02,
       "score_breakdown": {
-        "freshness": 9.05,
+        "freshness": 9.02,
         "confirmation": 6.0,
         "credibility": 13.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "974743a63be9588e728c70ea8bf7429e572697b1e1e48065e83babbcb03b14e8",
@@ -2579,14 +2886,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "0e6a86c0128310d6",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 44.02,
+      "editorial_score": 44.01,
       "score_breakdown": {
-        "freshness": 3.02,
+        "freshness": 3.01,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 11.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "1d4210ddb63b8c92aab1135724fd61abe508b5cd44b6080cf483bb45aef537d5",
@@ -2625,14 +2938,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "0e0038beb4ab92fc",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 43.81,
+      "editorial_score": 43.78,
       "score_breakdown": {
-        "freshness": 7.81,
+        "freshness": 7.78,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "3987ad9ea930287cbc30d0171779ab4517d60f66eb4729fff0c8fd0f45a93c6c",
@@ -2671,14 +2990,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "192eb18154ee0763",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 43.69,
+      "editorial_score": 43.67,
       "score_breakdown": {
-        "freshness": 7.69,
+        "freshness": 7.67,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "40c085c69cc0605bf7cbe3a53d0f98c20efc46d2cfede168eb9b9538931c2a3b",
@@ -2717,14 +3042,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "fde2b1fefd58a39a",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 43.58,
+      "editorial_score": 43.55,
       "score_breakdown": {
-        "freshness": 9.58,
+        "freshness": 9.55,
         "confirmation": 6.0,
         "credibility": 18.0,
         "impact": 6.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "7383b16ce4cbe0b32e7ad2a5545b2ae00ba00246433943f4fef29e0ec357fe28",
@@ -2763,14 +3094,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "7cb3b10e6e85acc8",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 43.57,
+      "editorial_score": 43.55,
       "score_breakdown": {
-        "freshness": 5.57,
+        "freshness": 5.55,
         "confirmation": 6.0,
         "credibility": 18.0,
         "impact": 10.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "79d711bb4ae6711515fc7cf72a1166e40a26c49fa49e1b62e6048f01d4956c7a",
@@ -2809,14 +3146,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "cb06c1fae9e2491d",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 43.54,
+      "editorial_score": 43.52,
       "score_breakdown": {
-        "freshness": 4.54,
+        "freshness": 4.52,
         "confirmation": 6.0,
         "credibility": 18.0,
         "impact": 11.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "9fcbba849a53804e10d7cdbe7f4e53f2632171e50036e822a85f65f9ea3b1489",
@@ -2855,14 +3198,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "eb4e1cf7b3b7a65e",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 43.41,
+      "editorial_score": 43.38,
       "score_breakdown": {
-        "freshness": 8.41,
+        "freshness": 8.38,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 11.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "fd4f1e2541cf0cd0b5000af3fbaaec43d4f46769aac8391ff5504d00ca57147a",
@@ -2901,14 +3250,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "4d855c2dd93291b0",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 43.39,
+      "editorial_score": 43.38,
       "score_breakdown": {
-        "freshness": 4.39,
+        "freshness": 4.38,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 9.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "1c49c8b3fb0eefbb1d7be0190c03cff554aee9605e7a73324966ccf9f03f5178",
@@ -2947,14 +3302,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "fe814fcdd3a0baa5",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 43.07,
+      "editorial_score": 43.04,
       "score_breakdown": {
-        "freshness": 8.07,
+        "freshness": 8.04,
         "confirmation": 6.0,
         "credibility": 13.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "883136570bdb24c819a54f4873c34d35be56fbc9fd6ccf8ce1f680ac76f6b5cf",
@@ -2993,14 +3354,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "cf56d1a836242b9c",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 42.86,
+      "editorial_score": 42.84,
       "score_breakdown": {
-        "freshness": 3.86,
+        "freshness": 3.84,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 15.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "0db3f5c66ce171d8950e9a94efb4868a263f4af1cfd0b9158596092f7070a536",
@@ -3041,14 +3408,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "19aef362ec84c5e5",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 42.85,
+      "editorial_score": 42.84,
       "score_breakdown": {
-        "freshness": 3.85,
+        "freshness": 3.84,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 9.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "307960b2b7004a7526bd354c2fe816932d456fca8e7bb1dd6bad1850a9193d8a",
@@ -3087,60 +3460,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "cbcb2bdab4119123",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 42.79,
+      "editorial_score": 42.78,
       "score_breakdown": {
-        "freshness": 2.79,
+        "freshness": 2.78,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 10.0,
         "readiness": 10.0
-      }
-    },
-    {
-      "article_id": "13a2e0c45bf12479cf47269aea05b8e825a4ef439b8abfbe9376d9ad9aa26c41",
-      "title": "DBTrail Uses DuckDB and Parquet for PostgreSQL Analytics",
-      "excerpt": "DBTrail has added PostgreSQL support to its open source database reporting tool. Using logical replication, DBTrail maintains a near-real-time copy of production data in Parquet files, queried through DuckDB, and exposes a...",
-      "summary_full": "DBTrail has added PostgreSQL support to its open source database reporting tool. Using logical replication, DBTrail maintains a near-real-time copy of production data in Parquet files, queried through DuckDB, and exposes a PostgreSQL-compatible endpoint for reporting tools. By Renato Losio",
-      "has_summary": true,
-      "source_name": "InfoQ AI/ML",
-      "source_type": "rss",
-      "source_url": "https://www.infoq.com/news/2026/12/dbtrail-postgresql-analytics/?utm_campaign=infoq_content&utm_source=infoq&utm_medium=feed&utm_term=AI%2C+ML+%26+Data+Engineering-news",
-      "credibility_tier": "reputable_press",
-      "published_at": "2026-12-31T19:52:00+00:00",
-      "published_ist": "01 Jan 2027, 01:22 IST",
-      "fetched_at": "2027-01-01T14:00:39.815963+00:00",
-      "section": "developers",
-      "category_label": "Developers",
-      "secondary_tags": [],
-      "region_tags": [
-        "Global"
-      ],
-      "editorial_format": "Hidden Gems",
-      "content_kind": "fact",
-      "is_ai_relevant": true,
-      "image_url": "assets/fallbacks/developers.svg",
-      "image_alt": "The Neural Times developer corner illustration",
-      "image_source": "fallback_developers",
-      "image_credit": "The Neural Times",
-      "image_license": "Original local SVG (The Neural Times — CC0)",
-      "image_extraction_status": "fallback",
-      "has_extracted_image": false,
-      "pull_quote": null,
-      "pull_quote_source": null,
-      "key_stat": null,
-      "key_stat_source": null,
-      "takeaway": null,
-      "event_id": "49e883131b7cb046",
-      "source_count": 1,
-      "supporting_sources": [],
-      "editorial_score": 42.14,
-      "score_breakdown": {
-        "freshness": 10.14,
-        "confirmation": 6.0,
-        "credibility": 14.0,
-        "impact": 8.0,
-        "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "cfa353ab78cfbcc42a2257a4530f4e6761457448f90e6b307da737b19a6d1873",
@@ -3179,14 +3512,72 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "ba82e6b1c4f92cfa",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 42.14,
+      "editorial_score": 42.13,
       "score_breakdown": {
-        "freshness": 2.14,
+        "freshness": 2.13,
         "confirmation": 6.0,
         "credibility": 18.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
+    },
+    {
+      "article_id": "13a2e0c45bf12479cf47269aea05b8e825a4ef439b8abfbe9376d9ad9aa26c41",
+      "title": "DBTrail Uses DuckDB and Parquet for PostgreSQL Analytics",
+      "excerpt": "DBTrail has added PostgreSQL support to its open source database reporting tool. Using logical replication, DBTrail maintains a near-real-time copy of production data in Parquet files, queried through DuckDB, and exposes a...",
+      "summary_full": "DBTrail has added PostgreSQL support to its open source database reporting tool. Using logical replication, DBTrail maintains a near-real-time copy of production data in Parquet files, queried through DuckDB, and exposes a PostgreSQL-compatible endpoint for reporting tools. By Renato Losio",
+      "has_summary": true,
+      "source_name": "InfoQ AI/ML",
+      "source_type": "rss",
+      "source_url": "https://www.infoq.com/news/2026/12/dbtrail-postgresql-analytics/?utm_campaign=infoq_content&utm_source=infoq&utm_medium=feed&utm_term=AI%2C+ML+%26+Data+Engineering-news",
+      "credibility_tier": "reputable_press",
+      "published_at": "2026-12-31T19:52:00+00:00",
+      "published_ist": "01 Jan 2027, 01:22 IST",
+      "fetched_at": "2027-01-01T14:00:39.815963+00:00",
+      "section": "developers",
+      "category_label": "Developers",
+      "secondary_tags": [],
+      "region_tags": [
+        "Global"
+      ],
+      "editorial_format": "Hidden Gems",
+      "content_kind": "fact",
+      "is_ai_relevant": true,
+      "image_url": "assets/fallbacks/developers.svg",
+      "image_alt": "The Neural Times developer corner illustration",
+      "image_source": "fallback_developers",
+      "image_credit": "The Neural Times",
+      "image_license": "Original local SVG (The Neural Times — CC0)",
+      "image_extraction_status": "fallback",
+      "has_extracted_image": false,
+      "pull_quote": null,
+      "pull_quote_source": null,
+      "key_stat": null,
+      "key_stat_source": null,
+      "takeaway": null,
+      "event_id": "49e883131b7cb046",
+      "source_count": 1,
+      "supporting_sources": [],
+      "editorial_score": 42.1,
+      "score_breakdown": {
+        "freshness": 10.1,
+        "confirmation": 6.0,
+        "credibility": 14.0,
+        "impact": 8.0,
+        "readiness": 4.0
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "0f740415625a054668715a5f432e9dcbac496ee9f24538322e0825ba3bc15679",
@@ -3225,14 +3616,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "cd6b12e3a608b4f1",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 41.96,
+      "editorial_score": 41.94,
       "score_breakdown": {
-        "freshness": 6.96,
+        "freshness": 6.94,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 11.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "6e70aac713bf980f6c4be445ea5f3d3b7fbf18c4f78ed67b5d49fe9a7e341b5a",
@@ -3271,14 +3668,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "b45babd4662a2f11",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 41.94,
+      "editorial_score": 41.93,
       "score_breakdown": {
-        "freshness": 4.94,
+        "freshness": 4.93,
         "confirmation": 6.0,
         "credibility": 18.0,
         "impact": 9.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "c66c256b97437811cd1a693d2159e3285417d9cfa1603fe018ffdbe73afc4f5f",
@@ -3317,14 +3720,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "0d587b87c5550d3c",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 41.67,
+      "editorial_score": 41.64,
       "score_breakdown": {
-        "freshness": 10.67,
+        "freshness": 10.64,
         "confirmation": 6.0,
         "credibility": 9.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "a620ac025bd114a682d6ebd0befd2a0646606f02340ab0cb6ed6806086764f95",
@@ -3363,14 +3772,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "681106a2400e6df3",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 41.56,
+      "editorial_score": 41.55,
       "score_breakdown": {
-        "freshness": 2.56,
+        "freshness": 2.55,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 9.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "45be54a11602874d50025439c5d5021ae09871ea4e0d73b4b7b6842401b71622",
@@ -3409,14 +3824,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "b3d53f7275bbe923",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 41.3,
+      "editorial_score": 41.29,
       "score_breakdown": {
-        "freshness": 2.3,
+        "freshness": 2.29,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 9.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "6fb260f618a986d79a2455d2d25f5520bd14de82f04f2a08acf00bf563ea213f",
@@ -3455,14 +3876,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "fb5648c71250b4ab",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 41.29,
+      "editorial_score": 41.28,
       "score_breakdown": {
-        "freshness": 2.29,
+        "freshness": 2.28,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 9.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "74533c66aa4ec120df46ac24730f230ea13a04e8c84bf2cffa6772b73e91249c",
@@ -3501,14 +3928,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "92230c202b4ef2de",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 41.19,
+      "editorial_score": 41.18,
       "score_breakdown": {
-        "freshness": 2.19,
+        "freshness": 2.18,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 9.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "15264afaab1323c13cac3eb64c73b0d37b6d5d4f6490f24d3edd64ddece056ac",
@@ -3547,14 +3980,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "518b7687fee0bf1c",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 40.88,
+      "editorial_score": 40.86,
       "score_breakdown": {
-        "freshness": 4.88,
+        "freshness": 4.86,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "bd9980bea6647d2dc4f8e89d2c244bc84f14c5ba1382e4b41b59e29afd65ebc0",
@@ -3593,14 +4032,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "66df4c2b44410538",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 40.79,
+      "editorial_score": 40.78,
       "score_breakdown": {
-        "freshness": 2.79,
+        "freshness": 2.78,
         "confirmation": 6.0,
         "credibility": 18.0,
         "impact": 8.0,
         "readiness": 6.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "f545e3b7919fcee7a42efc7db07764753f486e6a2607d18aa449f03c9a41e3d0",
@@ -3639,14 +4084,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "73296b9039398988",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 40.78,
+      "editorial_score": 40.76,
       "score_breakdown": {
-        "freshness": 8.78,
+        "freshness": 8.76,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 8.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "3712cd68b41a08276db12f8a722041ba2ea55964ffad70ceacf4e8d84681c5a0",
@@ -3695,14 +4146,20 @@ window.NEURAL_TIMES_DATA = {
           "similarity": 0.709
         }
       ],
-      "editorial_score": 40.58,
+      "editorial_score": 40.57,
       "score_breakdown": {
-        "freshness": 4.58,
+        "freshness": 4.57,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "c3e85101a50f03d72dd3910a310774ad03bf1c8aab78ee07371ae40072c6fca3",
@@ -3741,14 +4198,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "838395d68d6a1adf",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 40.55,
+      "editorial_score": 40.52,
       "score_breakdown": {
-        "freshness": 10.55,
+        "freshness": 10.52,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "832e0f2060f0ee0d38fe6c313721054d3ab0c25fcb23a2ffd374e911cc66238d",
@@ -3787,14 +4250,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "c7cf33599f21359f",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 40.47,
+      "editorial_score": 40.45,
       "score_breakdown": {
-        "freshness": 4.47,
+        "freshness": 4.45,
         "confirmation": 6.0,
         "credibility": 18.0,
         "impact": 8.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "413bc504ece6f51484c955dcb67939e7ac031890de73124f7a7e0632e2565593",
@@ -3835,14 +4304,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "ec8c8173aeeacb5b",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 40.42,
+      "editorial_score": 40.4,
       "score_breakdown": {
-        "freshness": 7.42,
+        "freshness": 7.4,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 9.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "2895f0abf92eff1745fc9bc443d3b3b713956a29cb622d4bcfeb75fe1a5f89d7",
@@ -3882,14 +4357,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "61e4aef79ecc21eb",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 40.19,
+      "editorial_score": 40.18,
       "score_breakdown": {
-        "freshness": 4.19,
+        "freshness": 4.18,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "d0b9f2a483c74a8fee3c1774d6574d3b34ce0562eb37a14f4662405a79ccf3fc",
@@ -3928,14 +4409,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "87b367854020f493",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 40.04,
+      "editorial_score": 40.02,
       "score_breakdown": {
-        "freshness": 8.04,
+        "freshness": 8.02,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 8.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "53c01cd0dc2baef2497f1816cc6ab3a352e8fbd24b17f7d27246ab7fadd137be",
@@ -3974,14 +4461,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "8d59e9149fe2e42b",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 39.86,
+      "editorial_score": 39.84,
       "score_breakdown": {
-        "freshness": 3.86,
+        "freshness": 3.84,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "7ce11caa27386fcff49c664b85c45391aec1723a277d325e340cdb413a86c5f8",
@@ -4020,14 +4513,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "0da81414e847d44d",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 39.66,
+      "editorial_score": 39.65,
       "score_breakdown": {
-        "freshness": 1.66,
+        "freshness": 1.65,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 14.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "6c6b4e45485d880482066d27f0c61c5e442c4d3dae0aa14c61499705764d6bea",
@@ -4066,14 +4565,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "2b95fb51ad0ca761",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 39.45,
+      "editorial_score": 39.43,
       "score_breakdown": {
-        "freshness": 5.45,
+        "freshness": 5.43,
         "confirmation": 6.0,
         "credibility": 9.0,
         "impact": 9.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "376c6c9453f30ec9fc66d988129abd2c03aef16989341aa2e70fba0625f6df08",
@@ -4119,7 +4624,13 @@ window.NEURAL_TIMES_DATA = {
         "credibility": 18.0,
         "impact": 9.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "6085b519f6a352fa57b347576bd768c1dab37cf2ee919ee8b18f16203d6185f6",
@@ -4158,14 +4669,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "71dbf90e374f0694",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 38.95,
+      "editorial_score": 38.93,
       "score_breakdown": {
-        "freshness": 6.95,
+        "freshness": 6.93,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 8.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "f69afa14c0c8b72e26a1adc9a2466df8e53f387f030aa5fc49119992866e12cc",
@@ -4204,14 +4721,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "4de538d49e56c2cb",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 38.86,
+      "editorial_score": 38.83,
       "score_breakdown": {
-        "freshness": 7.86,
+        "freshness": 7.83,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 7.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "640ce6d647bc0db82fc6378bd01234014efb5ef97d8d53500231df4318bf3a48",
@@ -4251,60 +4774,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "05aec49d8072ee99",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 38.72,
+      "editorial_score": 38.71,
       "score_breakdown": {
-        "freshness": 2.72,
+        "freshness": 2.71,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
-    },
-    {
-      "article_id": "e3d21de9a34d52c590b2ba2aab1d12584b78c50baea1a051e9862895077413bf",
-      "title": "Frontier Radar #6: Thinking in the age of its technological reproducibility",
-      "excerpt": "Anthropic mathematician Levent Alpöge proved the Riemann hypothesis with Claude, yet he describes the achievement as \"a loss of a principal guiding light.\" After art and code, mathematical proofs are now just a prompt away. Frontier Radar...",
-      "summary_full": "Anthropic mathematician Levent Alpöge proved the Riemann hypothesis with Claude, yet he describes the achievement as \"a loss of a principal guiding light.\" After art and code, mathematical proofs are now just a prompt away. Frontier Radar #6 explores why this breakthrough is triggering a crisis of purpose and who will still be able to afford the time to think. The article Frontier Radar #6: Thinking in the age of its technological reproducibility appeared first on The Decoder.",
-      "has_summary": true,
-      "source_name": "The Decoder",
-      "source_type": "rss",
-      "source_url": "https://the-decoder.com/thinking-in-the-age-of-its-technological-reproducibility/",
-      "credibility_tier": "reputable_press",
-      "published_at": "2026-12-31T13:59:56+00:00",
-      "published_ist": "31 Dec 2026, 19:29 IST",
-      "fetched_at": "2027-01-01T14:00:39.815963+00:00",
-      "section": "models",
-      "category_label": "Models",
-      "secondary_tags": [],
-      "region_tags": [
-        "Europe"
-      ],
-      "editorial_format": "News Brief",
-      "content_kind": "fact",
-      "is_ai_relevant": true,
-      "image_url": "assets/fallbacks/models.svg",
-      "image_alt": "The Neural Times model intelligence illustration",
-      "image_source": "fallback_models",
-      "image_credit": "The Neural Times",
-      "image_license": "Original local SVG (The Neural Times — CC0)",
-      "image_extraction_status": "fallback",
-      "has_extracted_image": false,
-      "pull_quote": null,
-      "pull_quote_source": null,
-      "key_stat": null,
-      "key_stat_source": null,
-      "takeaway": null,
-      "event_id": "864843b9bd427742",
-      "source_count": 1,
-      "supporting_sources": [],
-      "editorial_score": 38.53,
-      "score_breakdown": {
-        "freshness": 8.53,
-        "confirmation": 6.0,
-        "credibility": 14.0,
-        "impact": 6.0,
-        "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "ecb7c70eb7b62725f9b634af4a85494878629f33b3fdb9ca67c4b5933cfa4ae4",
@@ -4344,14 +4827,72 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "1a418f08ff8de2d3",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 38.53,
+      "editorial_score": 38.52,
       "score_breakdown": {
-        "freshness": 4.53,
+        "freshness": 4.52,
         "confirmation": 6.0,
         "credibility": 18.0,
         "impact": 6.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
+    },
+    {
+      "article_id": "e3d21de9a34d52c590b2ba2aab1d12584b78c50baea1a051e9862895077413bf",
+      "title": "Frontier Radar #6: Thinking in the age of its technological reproducibility",
+      "excerpt": "Anthropic mathematician Levent Alpöge proved the Riemann hypothesis with Claude, yet he describes the achievement as \"a loss of a principal guiding light.\" After art and code, mathematical proofs are now just a prompt away. Frontier Radar...",
+      "summary_full": "Anthropic mathematician Levent Alpöge proved the Riemann hypothesis with Claude, yet he describes the achievement as \"a loss of a principal guiding light.\" After art and code, mathematical proofs are now just a prompt away. Frontier Radar #6 explores why this breakthrough is triggering a crisis of purpose and who will still be able to afford the time to think. The article Frontier Radar #6: Thinking in the age of its technological reproducibility appeared first on The Decoder.",
+      "has_summary": true,
+      "source_name": "The Decoder",
+      "source_type": "rss",
+      "source_url": "https://the-decoder.com/thinking-in-the-age-of-its-technological-reproducibility/",
+      "credibility_tier": "reputable_press",
+      "published_at": "2026-12-31T13:59:56+00:00",
+      "published_ist": "31 Dec 2026, 19:29 IST",
+      "fetched_at": "2027-01-01T14:00:39.815963+00:00",
+      "section": "models",
+      "category_label": "Models",
+      "secondary_tags": [],
+      "region_tags": [
+        "Europe"
+      ],
+      "editorial_format": "News Brief",
+      "content_kind": "fact",
+      "is_ai_relevant": true,
+      "image_url": "assets/fallbacks/models.svg",
+      "image_alt": "The Neural Times model intelligence illustration",
+      "image_source": "fallback_models",
+      "image_credit": "The Neural Times",
+      "image_license": "Original local SVG (The Neural Times — CC0)",
+      "image_extraction_status": "fallback",
+      "has_extracted_image": false,
+      "pull_quote": null,
+      "pull_quote_source": null,
+      "key_stat": null,
+      "key_stat_source": null,
+      "takeaway": null,
+      "event_id": "864843b9bd427742",
+      "source_count": 1,
+      "supporting_sources": [],
+      "editorial_score": 38.5,
+      "score_breakdown": {
+        "freshness": 8.5,
+        "confirmation": 6.0,
+        "credibility": 14.0,
+        "impact": 6.0,
+        "readiness": 4.0
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "690f32f6f85faaa8d0b99bd77205dc90ef892c924e0fffbebe38240fc67c01ba",
@@ -4391,14 +4932,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "588c16e9b23c46e2",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 38.3,
+      "editorial_score": 38.29,
       "score_breakdown": {
-        "freshness": 2.3,
+        "freshness": 2.29,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "5ef8318d00a3c404f9fd4244110987d2bab00c46343598cbf7224dfa087005b6",
@@ -4437,14 +4984,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "f3e1aa0a01e7398e",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 38.22,
+      "editorial_score": 38.21,
       "score_breakdown": {
-        "freshness": 5.22,
+        "freshness": 5.21,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 9.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "acc028d93b2df848939acef09b78d1e4fa02ffe178ec7fcad9f184b7f829cf28",
@@ -4483,14 +5036,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "9cc667a8dd0b29bb",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 38.18,
+      "editorial_score": 38.15,
       "score_breakdown": {
-        "freshness": 8.18,
+        "freshness": 8.15,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "21a959cad4349ef9adbaca0f4fee1976bf008c8e04c41706ac97bbf6b3241ca0",
@@ -4529,14 +5088,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "c4611e97fec04805",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 38.08,
+      "editorial_score": 38.07,
       "score_breakdown": {
-        "freshness": 2.08,
+        "freshness": 2.07,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "5c417c9296afced5e2633a28b6a6c426d888b3ffd710ac5b72bde0469a2b309f",
@@ -4575,14 +5140,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "6b7c11ce226f2ce4",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 37.95,
+      "editorial_score": 37.93,
       "score_breakdown": {
-        "freshness": 7.95,
+        "freshness": 7.93,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "af09fbd2c364816bbb16591ced7ae193b3b5ae8a73cfa59ace9db8401b9988c7",
@@ -4628,7 +5199,13 @@ window.NEURAL_TIMES_DATA = {
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "65244257fce41fed7befb9e04b7e6730aa53613c9060484c6e1f2c4324481818",
@@ -4667,14 +5244,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "cf3cfaacebafd85b",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 37.66,
+      "editorial_score": 37.65,
       "score_breakdown": {
-        "freshness": 2.66,
+        "freshness": 2.65,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 11.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "82f31c1561add928bf018935a89ed9cb1e4d8362c494daad3761fa01f0c26f69",
@@ -4713,14 +5296,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "fad604ef94681120",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 37.28,
+      "editorial_score": 37.25,
       "score_breakdown": {
-        "freshness": 7.28,
+        "freshness": 7.25,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "218db59609da04b587bbbb0d3cbeff9aa25c8815ea3b2afe5fcc43ec91bc30eb",
@@ -4759,14 +5348,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "8b4a843329adfdf0",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 37.16,
+      "editorial_score": 37.13,
       "score_breakdown": {
-        "freshness": 7.16,
+        "freshness": 7.13,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "54a5aa93ae02d6c347e3a272b30d5358e79f4a773b58f1b8b905f499186cf006",
@@ -4805,14 +5400,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "cea0fc1b2f32174a",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 36.97,
+      "editorial_score": 36.94,
       "score_breakdown": {
-        "freshness": 6.97,
+        "freshness": 6.94,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "e69ef195ac7c92080dfb1493096cdb161f5fed97473bb80415a9151f8895a391",
@@ -4851,14 +5452,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "dff657b7c2f1386f",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 36.14,
+      "editorial_score": 36.13,
       "score_breakdown": {
-        "freshness": 2.14,
+        "freshness": 2.13,
         "confirmation": 6.0,
         "credibility": 18.0,
         "impact": 6.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "ec7ba34467225292d5006ed82f435c0d304bac13ae61df0a8276502b53c8f0af",
@@ -4897,14 +5504,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "4f2fb2b58ea58bdf",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 35.63,
+      "editorial_score": 35.62,
       "score_breakdown": {
-        "freshness": 2.63,
+        "freshness": 2.62,
         "confirmation": 6.0,
         "credibility": 9.0,
         "impact": 8.0,
         "readiness": 10.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "bc9861cf9c4aa26988b721098670410169ca0805130f9b0a6f392ea2037be77c",
@@ -4946,14 +5559,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "1f2613b299fa2280",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 34.49,
+      "editorial_score": 34.48,
       "score_breakdown": {
-        "freshness": 1.49,
+        "freshness": 1.48,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 9.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "bbd061724b4e206e6bfc8b10cdee7d5f80a03710b6eb1c138d7f903f7264fc53",
@@ -4992,14 +5611,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "c0d92d497fd7b798",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 34.4,
+      "editorial_score": 34.39,
       "score_breakdown": {
-        "freshness": 4.4,
+        "freshness": 4.39,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "727019cd79ef7d038f3771b61eab3670bb296e4a8ac8ef6ac25a924e6d125179",
@@ -5038,14 +5663,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "a6e2f80b102587a6",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 34.35,
+      "editorial_score": 34.34,
       "score_breakdown": {
-        "freshness": 4.35,
+        "freshness": 4.34,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "b56df14ea53ca64ee07b96a1eec86bfe059a85717cbc4cd6df88dcdc90a66aa0",
@@ -5084,14 +5715,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "58f93d270019fe59",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 34.35,
+      "editorial_score": 34.34,
       "score_breakdown": {
-        "freshness": 2.35,
+        "freshness": 2.34,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 8.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "098b056e87e739ccdc1272438d16d07f4959cf46dedf6a3919aa87078d384375",
@@ -5130,14 +5767,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "02be9c90d832241d",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 34.1,
+      "editorial_score": 34.09,
       "score_breakdown": {
-        "freshness": 4.1,
+        "freshness": 4.09,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "21ea8f20ef1355a48c7fcea322649e119ec22a1251e5abb6fecdd14cce8da3a7",
@@ -5176,14 +5819,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "b446d55a90912d3e",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 33.83,
+      "editorial_score": 33.82,
       "score_breakdown": {
-        "freshness": 3.83,
+        "freshness": 3.82,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "7d8995f5808e4cfb19c2236de4d5e0f9d3d1e26e783d6c0e76614d319cb23d32",
@@ -5222,14 +5871,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "575c188c0bfa7be4",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 33.67,
+      "editorial_score": 33.66,
       "score_breakdown": {
-        "freshness": 1.67,
+        "freshness": 1.66,
         "confirmation": 6.0,
         "credibility": 9.0,
         "impact": 13.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "507ea88527a7fb36830b539cf9b67a50eeeb74f76a216ef0aa1e5bae04809080",
@@ -5268,14 +5923,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "e0b6b7c79cfe9318",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 33.53,
+      "editorial_score": 33.52,
       "score_breakdown": {
-        "freshness": 3.53,
+        "freshness": 3.52,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "d19deae95f9143acda402387e347510dd99738868237e8de5d6eb882926beb38",
@@ -5314,14 +5975,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "8626f5031324348e",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 33.29,
+      "editorial_score": 33.28,
       "score_breakdown": {
-        "freshness": 3.29,
+        "freshness": 3.28,
         "confirmation": 6.0,
         "credibility": 9.0,
         "impact": 11.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "a8e57fd5702aca2b09d0bf8d144ded5fc540a31d3a8799e01c65e2c3b554de47",
@@ -5360,14 +6027,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "c0fa00c093870eec",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 32.81,
+      "editorial_score": 32.79,
       "score_breakdown": {
-        "freshness": 4.81,
+        "freshness": 4.79,
         "confirmation": 6.0,
         "credibility": 9.0,
         "impact": 9.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "a66e8dd70f2abcf317014e95f32c328f5b51018aadfd39fb7d92e836e6043a96",
@@ -5406,14 +6079,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "da4ee01876602eb7",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 31.85,
+      "editorial_score": 31.84,
       "score_breakdown": {
-        "freshness": 1.85,
+        "freshness": 1.84,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "40f72af357f4b6c6e541b9f93980398519172ee77cb7982601d2e09821a90b2e",
@@ -5459,7 +6138,13 @@ window.NEURAL_TIMES_DATA = {
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "f06c5901b77170bcd34d81f3ba02a4488f3e96e48ceafb24f453f510c35885cc",
@@ -5498,14 +6183,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "9d72b841c3fbbdbb",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 31.66,
+      "editorial_score": 31.64,
       "score_breakdown": {
-        "freshness": 4.66,
+        "freshness": 4.64,
         "confirmation": 6.0,
         "credibility": 9.0,
         "impact": 8.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "01913dda5f3cc769fccb840b11e8fb56b0b89f1ce25d1a9eb97b144ed69119f3",
@@ -5544,14 +6235,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "0f26be76c385dec3",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 31.46,
+      "editorial_score": 31.45,
       "score_breakdown": {
-        "freshness": 3.46,
+        "freshness": 3.45,
         "confirmation": 6.0,
         "credibility": 9.0,
         "impact": 9.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "8a7ece58b017f0fdc31d2f2a0ee0ea5a0a35e98be117a17833208d49868acc0b",
@@ -5590,14 +6287,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "fbd9ae7bf20deef6",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 31.45,
+      "editorial_score": 31.44,
       "score_breakdown": {
-        "freshness": 3.45,
+        "freshness": 3.44,
         "confirmation": 6.0,
         "credibility": 9.0,
         "impact": 9.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "8a2d97ba82cab3a3b18e055bf632dd121e610685c8020b4a1be18ae0e16ce6e2",
@@ -5636,14 +6339,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "b244be561f2ac29b",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 31.33,
+      "editorial_score": 31.32,
       "score_breakdown": {
-        "freshness": 1.33,
+        "freshness": 1.32,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "278351c619a05cf22ebb3e36b7188b31669ed84ee996da99d73f39575ca9c471",
@@ -5682,14 +6391,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "06494c267a8ce04a",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 31.32,
+      "editorial_score": 31.31,
       "score_breakdown": {
-        "freshness": 1.32,
+        "freshness": 1.31,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     },
     {
       "article_id": "83d3bc80cb4bf659a375ee559d33f772ff0c80ae2f1be5ee8efc1fcd44fb9ae0",
@@ -5728,14 +6443,20 @@ window.NEURAL_TIMES_DATA = {
       "event_id": "c013d5f84a64869d",
       "source_count": 1,
       "supporting_sources": [],
-      "editorial_score": 31.23,
+      "editorial_score": 31.22,
       "score_breakdown": {
-        "freshness": 1.23,
+        "freshness": 1.22,
         "confirmation": 6.0,
         "credibility": 14.0,
         "impact": 6.0,
         "readiness": 4.0
-      }
+      },
+      "what_happened": null,
+      "why_it_matters": null,
+      "practical_applications": null,
+      "caveats": null,
+      "has_reviewed_summary": false,
+      "summary_model": null
     }
   ],
   "research_briefs": [
@@ -7175,7 +7896,7 @@ window.NEURAL_TIMES_DATA = {
       "open_issues": 58425,
       "star_growth": null,
       "ranking_mode": "cold_start",
-      "score": 93.97,
+      "score": 93.96,
       "rank": 1
     },
     {
@@ -7215,7 +7936,7 @@ window.NEURAL_TIMES_DATA = {
       "open_issues": 1250,
       "star_growth": null,
       "ranking_mode": "cold_start",
-      "score": 93.42,
+      "score": 93.41,
       "rank": 2
     },
     {
@@ -7244,7 +7965,7 @@ window.NEURAL_TIMES_DATA = {
       "open_issues": 317,
       "star_growth": null,
       "ranking_mode": "cold_start",
-      "score": 93.36,
+      "score": 93.35,
       "rank": 3
     },
     {
@@ -7285,7 +8006,7 @@ window.NEURAL_TIMES_DATA = {
       "open_issues": 762,
       "star_growth": null,
       "ranking_mode": "cold_start",
-      "score": 93.24,
+      "score": 93.23,
       "rank": 4
     },
     {
@@ -7361,7 +8082,7 @@ window.NEURAL_TIMES_DATA = {
       "open_issues": 321,
       "star_growth": null,
       "ranking_mode": "cold_start",
-      "score": 92.94,
+      "score": 92.93,
       "rank": 6
     },
     {
@@ -7395,7 +8116,7 @@ window.NEURAL_TIMES_DATA = {
       "open_issues": 8,
       "star_growth": null,
       "ranking_mode": "cold_start",
-      "score": 92.85,
+      "score": 92.84,
       "rank": 7
     },
     {
@@ -7473,7 +8194,7 @@ window.NEURAL_TIMES_DATA = {
       "open_issues": 126,
       "star_growth": null,
       "ranking_mode": "cold_start",
-      "score": 92.6,
+      "score": 92.59,
       "rank": 9
     },
     {
@@ -7514,7 +8235,7 @@ window.NEURAL_TIMES_DATA = {
       "open_issues": 134,
       "star_growth": null,
       "ranking_mode": "cold_start",
-      "score": 92.45,
+      "score": 92.44,
       "rank": 10
     },
     {
@@ -7580,7 +8301,7 @@ window.NEURAL_TIMES_DATA = {
       "open_issues": 27,
       "star_growth": null,
       "ranking_mode": "cold_start",
-      "score": 91.81,
+      "score": 91.8,
       "rank": 12
     },
     {
@@ -7662,7 +8383,7 @@ window.NEURAL_TIMES_DATA = {
       "open_issues": 2125,
       "star_growth": null,
       "ranking_mode": "cold_start",
-      "score": 91.6,
+      "score": 91.59,
       "rank": 14
     },
     {
@@ -7695,7 +8416,7 @@ window.NEURAL_TIMES_DATA = {
       "open_issues": 2134,
       "star_growth": null,
       "ranking_mode": "cold_start",
-      "score": 90.28,
+      "score": 90.27,
       "rank": 15
     },
     {
@@ -7728,7 +8449,7 @@ window.NEURAL_TIMES_DATA = {
       "open_issues": 223,
       "star_growth": null,
       "ranking_mode": "cold_start",
-      "score": 90.04,
+      "score": 90.03,
       "rank": 16
     },
     {
@@ -7768,7 +8489,7 @@ window.NEURAL_TIMES_DATA = {
       "open_issues": 618,
       "star_growth": null,
       "ranking_mode": "cold_start",
-      "score": 88.87,
+      "score": 88.86,
       "rank": 17
     },
     {
@@ -7805,7 +8526,7 @@ window.NEURAL_TIMES_DATA = {
       "open_issues": 493,
       "star_growth": null,
       "ranking_mode": "cold_start",
-      "score": 86.41,
+      "score": 86.4,
       "rank": 18
     },
     {
@@ -7882,7 +8603,7 @@ window.NEURAL_TIMES_DATA = {
       "open_issues": 422,
       "star_growth": null,
       "ranking_mode": "cold_start",
-      "score": 84.0,
+      "score": 83.99,
       "rank": 20
     }
   ],

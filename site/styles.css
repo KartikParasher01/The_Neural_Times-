@@ -636,6 +636,33 @@ button:focus-visible {
   margin-right: 8px;
 }
 
+.modal-brief-grid {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0 18px;
+  padding: 14px 16px;
+  background: var(--paper-soft);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent);
+}
+
+.modal-brief-label {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 3px;
+}
+
+.modal-brief-text {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
 .lead-highlights {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));

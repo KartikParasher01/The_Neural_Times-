@@ -27,8 +27,10 @@ from src.storage import (
     count_repositories,
     init_db,
     list_approved_summaries_map,
+    list_editions,
     list_models,
     list_repositories_with_snapshots,
+    save_edition_snapshot,
     save_event_clusters,
     search_papers,
 )
@@ -169,9 +171,30 @@ def _row_to_story(
     }
 
 
+def _classify_recency_ist(
+    published_at: str | None,
+    edition_date_ist: str,
+) -> str:
+    """Strictly tag whether an article belongs to Today (IST), Earlier, or Undated."""
+    if not published_at:
+        return "undated"
+    text = str(published_at).strip()
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(text)
+    except ValueError:
+        return "undated"
+    if dt.tzinfo is None:
+        return "undated"
+    pub_date_ist = dt.astimezone(IST).strftime("%Y-%m-%d")
+    return "today" if pub_date_ist == edition_date_ist else "earlier"
+
+
 def _cluster_to_story(
     cluster: EventCluster,
     approved_summaries: dict[str, dict[str, Any]] | None = None,
+    edition_date_ist: str | None = None,
 ) -> dict[str, Any]:
     story = dict(cluster.representative)
     story["event_id"] = cluster.event_id
@@ -179,6 +202,10 @@ def _cluster_to_story(
     story["supporting_sources"] = cluster.supporting_sources
     story["editorial_score"] = cluster.editorial_score
     story["score_breakdown"] = cluster.score_breakdown
+    if edition_date_ist:
+        recency = _classify_recency_ist(story.get("published_at"), edition_date_ist)
+        story["recency_group"] = recency
+        story["is_today"] = recency == "today"
 
     # Only attach human-approved summaries; needs_review/rejected NEVER leak publicly.
     summary = (approved_summaries or {}).get(cluster.event_id)
@@ -304,6 +331,9 @@ def select_site_stories(
             clustered_at=reference_time,
         )
 
+    edition_date_ist = (
+        (reference_time or datetime.now(timezone.utc)).astimezone(IST).strftime("%Y-%m-%d")
+    )
     approved_summaries = list_approved_summaries_map(db_path=db_path)
     selected: list[dict[str, Any]] = []
     counts_by_source: dict[str, int] = {}
@@ -312,7 +342,13 @@ def select_site_stories(
         if counts_by_source.get(src, 0) >= per_source:
             continue
         counts_by_source[src] = counts_by_source.get(src, 0) + 1
-        selected.append(_cluster_to_story(cluster, approved_summaries=approved_summaries))
+        selected.append(
+            _cluster_to_story(
+                cluster,
+                approved_summaries=approved_summaries,
+                edition_date_ist=edition_date_ist,
+            )
+        )
         if len(selected) >= limit:
             break
 
@@ -417,12 +453,27 @@ def build_site_payload(
     format_counts = dict(Counter(s.get("editorial_format") or "News Brief" for s in stories))
     multi_source_events = sum(1 for s in stories if int(s.get("source_count") or 1) >= 2)
     reviewed_summaries_count = sum(1 for s in stories if s.get("has_reviewed_summary"))
+    today_count = sum(1 for s in stories if s.get("recency_group") == "today")
+    earlier_count = sum(1 for s in stories if s.get("recency_group") == "earlier")
+    edition_date_ist = run_ist.strftime("%Y-%m-%d")
+    edition_label = run_ist.strftime("%A, %d %B %Y")
+
+    if stories:
+        save_edition_snapshot(
+            edition_date=edition_date_ist,
+            edition_label=edition_label,
+            stories=stories,
+            published_at=run_time,
+            db_path=db_path,
+        )
+    archive_editions = list_editions(limit=10, stories_per_edition=5, db_path=db_path)
 
     return {
         "edition": {
+            "edition_date_ist": edition_date_ist,
             "generated_at_utc": run_time.isoformat(),
             "generated_at_ist": run_ist.strftime("%d %b %Y, %H:%M IST"),
-            "date_label": run_ist.strftime("%A, %d %B %Y"),
+            "date_label": edition_label,
             "includes_search": include_search,
         },
         "stats": {
@@ -432,6 +483,9 @@ def build_site_payload(
             "events_clustered": len(stories),
             "multi_source_events": multi_source_events,
             "reviewed_summaries": reviewed_summaries_count,
+            "today_count": today_count,
+            "earlier_count": earlier_count,
+            "editions_archived": len(archive_editions),
             "category_counts": category_counts,
             "region_counts": region_counts,
             "format_counts": format_counts,
@@ -446,6 +500,7 @@ def build_site_payload(
         },
         "stories": stories,
         "research_briefs": research_briefs,
+        "archive_editions": archive_editions,
         "papers": papers,
         "repos": repos,
         "models": models,

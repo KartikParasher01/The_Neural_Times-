@@ -212,6 +212,28 @@ CREATE TABLE IF NOT EXISTS event_summaries (
     generated_at TEXT NOT NULL,
     reviewed_at TEXT
 );
+
+CREATE TABLE IF NOT EXISTS editions (
+    edition_date TEXT PRIMARY KEY,
+    edition_label TEXT NOT NULL,
+    lead_event_id TEXT,
+    story_count INTEGER NOT NULL,
+    multi_source_count INTEGER NOT NULL DEFAULT 0,
+    published_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS edition_stories (
+    edition_date TEXT NOT NULL,
+    event_id TEXT NOT NULL,
+    rank INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    source_name TEXT NOT NULL,
+    source_url TEXT NOT NULL,
+    section TEXT,
+    published_ist TEXT,
+    PRIMARY KEY (edition_date, event_id),
+    FOREIGN KEY (edition_date) REFERENCES editions(edition_date)
+);
 """
 
 
@@ -1664,3 +1686,97 @@ def list_approved_summaries_map(
         item["validation_notes"] = json.loads(item.pop("validation_notes_json") or "[]")
         out[str(item["event_id"])] = item
     return out
+
+
+def save_edition_snapshot(
+    *,
+    edition_date: str,
+    edition_label: str,
+    stories: list[dict[str, Any]],
+    published_at: datetime,
+    top_n: int = 20,
+    db_path: Path = DEFAULT_DB_PATH,
+) -> None:
+    """Persist an idempotent daily morning edition snapshot keyed by IST date."""
+    init_db(db_path)
+    pub_iso = published_at.astimezone(timezone.utc).isoformat()
+    lead_id = str(stories[0].get("event_id") or stories[0].get("article_id")) if stories else None
+    multi_count = sum(1 for s in stories if int(s.get("source_count") or 1) >= 2)
+
+    with closing(_connect(db_path)) as conn:
+        with conn:
+            conn.execute(
+                """
+                INSERT INTO editions (
+                    edition_date, edition_label, lead_event_id,
+                    story_count, multi_source_count, published_at
+                ) VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT(edition_date) DO UPDATE SET
+                    edition_label = excluded.edition_label,
+                    lead_event_id = excluded.lead_event_id,
+                    story_count = excluded.story_count,
+                    multi_source_count = excluded.multi_source_count,
+                    published_at = excluded.published_at
+                """,
+                (edition_date, edition_label, lead_id, len(stories), multi_count, pub_iso),
+            )
+            conn.execute(
+                "DELETE FROM edition_stories WHERE edition_date = ?",
+                (edition_date,),
+            )
+            for rank, story in enumerate(stories[:top_n], start=1):
+                ev_id = str(story.get("event_id") or story.get("article_id"))
+                conn.execute(
+                    """
+                    INSERT INTO edition_stories (
+                        edition_date, event_id, rank, title,
+                        source_name, source_url, section, published_ist
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        edition_date,
+                        ev_id,
+                        rank,
+                        str(story["title"]),
+                        str(story["source_name"]),
+                        str(story["source_url"]),
+                        story.get("section"),
+                        story.get("published_ist"),
+                    ),
+                )
+
+
+def list_editions(
+    *,
+    limit: int = 10,
+    stories_per_edition: int = 5,
+    db_path: Path = DEFAULT_DB_PATH,
+) -> list[dict[str, Any]]:
+    """Return archived editions newest-first with top headline snapshots."""
+    init_db(db_path)
+    with closing(_connect(db_path)) as conn:
+        conn.row_factory = sqlite3.Row
+        ed_rows = conn.execute(
+            """
+            SELECT * FROM editions
+            ORDER BY edition_date DESC
+            LIMIT ?
+            """,
+            (limit,),
+        ).fetchall()
+        result: list[dict[str, Any]] = []
+        for ed in ed_rows:
+            st_rows = conn.execute(
+                """
+                SELECT event_id, rank, title, source_name, source_url, section, published_ist
+                FROM edition_stories
+                WHERE edition_date = ?
+                ORDER BY rank ASC
+                LIMIT ?
+                """,
+                (ed["edition_date"], stories_per_edition),
+            ).fetchall()
+            item = dict(ed)
+            item["top_stories"] = [dict(r) for r in st_rows]
+            result.append(item)
+    return result

@@ -596,6 +596,47 @@ button:focus-visible {
   color: #2c3e5a;
 }
 
+.etag-recency {
+  background: transparent;
+  border-color: #c8bfb0;
+  color: var(--muted);
+}
+
+.archive-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.archive-card {
+  background: var(--paper-card);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--rule-strong);
+  padding: 14px 16px;
+}
+
+.archive-card h3 {
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  margin: 0 0 8px;
+}
+
+.archive-card ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.archive-card li {
+  padding: 5px 0;
+  border-bottom: 1px dotted var(--rule);
+  font-size: 0.85rem;
+}
+
+.archive-card li:last-child {
+  border-bottom: 0;
+}
+
 .modal-supporting {
   margin-top: 18px;
   padding-top: 14px;
